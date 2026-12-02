@@ -18,7 +18,7 @@ from interfaz.componentes import (
 from interfaz.vista_inicio import VistaInicio
 from interfaz.vista_errores import VistaErrores
 from interfaz.vista_binarios import VistaBinarios
-
+from interfaz.vista_raices import VistaRaices
 
 class VentanaPrincipal(ctk.CTk):
 
@@ -220,7 +220,7 @@ class VentanaPrincipal(ctk.CTk):
                 boton.configure(
                     fg_color="transparent"
                 )
-                
+
     def mostrar_vista(self, destino):
 
         # Eliminar la vista anterior
@@ -253,6 +253,13 @@ class VentanaPrincipal(ctk.CTk):
                 self.area_contenido
             )
 
+        # Búsqueda de raíces
+        elif destino == "raices":
+
+            self.vista_actual = VistaRaices(
+                self.area_contenido
+            )
+
         # Módulos pendientes
         else:
 
@@ -266,6 +273,8 @@ class VentanaPrincipal(ctk.CTk):
             expand=True
         )
 
+                
+    
    
 
 
