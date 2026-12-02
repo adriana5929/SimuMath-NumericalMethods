@@ -13,6 +13,11 @@ from metodos.binarios import (
     decimal_a_binario,
     binario_a_decimal
 )
+from metodos.lagrange import calcular_lagrange
+
+from metodos.diferencias_divididas import (
+    calcular_diferencias_divididas
+)
 
 from metodos.taylor import calcular_taylor
 
@@ -245,7 +250,144 @@ def prueba_newton_raphson():
 
     print("Mensaje:", resultado["mensaje"])
 
+def prueba_lagrange():
 
+    print("\nPRUEBA 7: INTERPOLACIÓN DE LAGRANGE")
+
+    resultado = calcular_lagrange(
+        nodos=[0, 0.6, 0.9],
+        punto=0.45,
+        funcion_texto="cos(x)"
+    )
+
+    print("Función:", resultado["funcion"])
+    print("Nodos:", resultado["nodos"])
+    print("Valores:", resultado["valores"])
+
+    print("\nPOLINOMIOS BASE")
+
+    for paso in resultado["pasos"]:
+
+        print(
+            f'L{paso["indice"]}(x) = '
+            f'{paso["Li"]}'
+        )
+
+        print(
+            f'Término: {paso["termino"]}'
+        )
+
+    print("\nRESULTADOS")
+
+    print(
+        "Polinomio:",
+        resultado["polinomio_expandido"].evalf(10)
+    )
+
+    print("Punto:", resultado["punto"])
+
+    print(
+        "Valor exacto:",
+        f'{resultado["valor_exacto"]:.10f}'
+    )
+
+    print(
+        "Valor aproximado:",
+        f'{resultado["valor_aproximado"]:.10f}'
+    )
+
+    print(
+        "Error absoluto:",
+        f'{resultado["error_absoluto"]:.10f}'
+    )
+
+    print("Error relativo:", resultado["error_relativo"])
+
+    print("Error porcentual:", resultado["error_porcentual"])
+
+    print("M:", resultado["M"])
+
+    print("Cota del error:", resultado["cota_error"])
+def prueba_diferencias_divididas():
+
+    print("\nPRUEBA 8: DIFERENCIAS DIVIDIDAS")
+
+    resultado = calcular_diferencias_divididas(
+        nodos=[0, 0.6, 0.9],
+        punto=0.45,
+        funcion_texto="cos(x)"
+    )
+
+    print("Función:", resultado["funcion"])
+    print("Nodos:", resultado["nodos"])
+
+    print("\nTABLA DE DIFERENCIAS DIVIDIDAS")
+
+    encabezados = ["xi"] + [
+        f"Orden {j}"
+        for j in range(len(resultado["nodos"]))
+    ]
+
+    print(
+        "".join(f"{h:>15}" for h in encabezados)
+    )
+
+    for i, fila in enumerate(resultado["tabla"]):
+
+        texto = f'{resultado["nodos"][i]:>15.6f}'
+
+        for valor in fila:
+
+            if valor is None:
+                texto += f'{"-":>15}'
+
+            else:
+                texto += f'{valor:>15.8f}'
+
+        print(texto)
+
+    print("\nCOEFICIENTES")
+
+    for i, coeficiente in enumerate(
+        resultado["coeficientes"]
+    ):
+
+        print(f"a{i} = {coeficiente:.10f}")
+
+    print("\nRESULTADOS")
+
+    print(
+        "Polinomio:",
+        resultado["polinomio"]
+    )
+
+    print(
+        "Polinomio expandido:",
+        resultado["polinomio_expandido"]
+    )
+
+    print(
+        "Valor exacto:",
+        f'{resultado["valor_exacto"]:.10f}'
+    )
+
+    print(
+        "Valor aproximado:",
+        f'{resultado["valor_aproximado"]:.10f}'
+    )
+
+    print(
+        "Error absoluto:",
+        f'{resultado["error_absoluto"]:.10f}'
+    )
+
+    print("Error relativo:", resultado["error_relativo"])
+
+    print("Error porcentual:", resultado["error_porcentual"])
+
+    print("M:", resultado["M"])
+
+    print("Cota del error:", resultado["cota_error"])
 
 def main():
 
@@ -265,7 +407,10 @@ def main():
 
     prueba_newton_raphson()
 
+    prueba_lagrange()
+
+    prueba_diferencias_divididas()
+
 
 if __name__ == "__main__":
     main()
-
