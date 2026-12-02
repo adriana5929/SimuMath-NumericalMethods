@@ -19,6 +19,8 @@ from interfaz.vista_inicio import VistaInicio
 from interfaz.vista_errores import VistaErrores
 from interfaz.vista_binarios import VistaBinarios
 from interfaz.vista_raices import VistaRaices
+from interfaz.vista_taylor import VistaTaylor
+
 
 class VentanaPrincipal(ctk.CTk):
 
@@ -260,6 +262,13 @@ class VentanaPrincipal(ctk.CTk):
                 self.area_contenido
             )
 
+        # Series de Taylor
+        elif destino == "taylor":
+
+            self.vista_actual = VistaTaylor(
+                self.area_contenido
+            )
+
         # Módulos pendientes
         else:
 
@@ -272,6 +281,7 @@ class VentanaPrincipal(ctk.CTk):
             fill="both",
             expand=True
         )
+    
 
                 
     
