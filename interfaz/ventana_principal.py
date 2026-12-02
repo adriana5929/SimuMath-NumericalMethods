@@ -20,7 +20,7 @@ from interfaz.vista_errores import VistaErrores
 from interfaz.vista_binarios import VistaBinarios
 from interfaz.vista_raices import VistaRaices
 from interfaz.vista_taylor import VistaTaylor
-
+from interfaz.vista_interpolacion import VistaInterpolacion
 
 class VentanaPrincipal(ctk.CTk):
 
@@ -269,7 +269,13 @@ class VentanaPrincipal(ctk.CTk):
                 self.area_contenido
             )
 
-        # Módulos pendientes
+        # Interpolación
+        elif destino == "interpolacion":
+
+            self.vista_actual = VistaInterpolacion(
+                self.area_contenido
+            )
+
         else:
 
             self.vista_actual = (
@@ -282,10 +288,6 @@ class VentanaPrincipal(ctk.CTk):
             expand=True
         )
     
-
-                
-    
-   
 
 
     def crear_vista_temporal(self, destino):
