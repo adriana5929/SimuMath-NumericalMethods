@@ -16,6 +16,7 @@ from interfaz.componentes import (
 )
 
 from interfaz.vista_inicio import VistaInicio
+from interfaz.vista_errores import VistaErrores
 
 
 class VentanaPrincipal(ctk.CTk):
@@ -230,7 +231,7 @@ class VentanaPrincipal(ctk.CTk):
         # Actualizar el botón seleccionado
         self.actualizar_menu(destino)
 
-        # Seleccionar la nueva vista
+        # Pantalla de inicio
         if destino == "inicio":
 
             self.vista_actual = VistaInicio(
@@ -238,6 +239,14 @@ class VentanaPrincipal(ctk.CTk):
                 self.mostrar_vista
             )
 
+        # Vista de teoría del error
+        elif destino == "errores":
+
+            self.vista_actual = VistaErrores(
+                self.area_contenido
+            )
+
+        # Módulos pendientes
         else:
 
             self.vista_actual = (
