@@ -6,6 +6,7 @@ from interfaz.estilos import (
     RADIO_BORDE
 )
 
+from tkinter import ttk
 
 def crear_encabezado(padre, titulo, descripcion):
     """
@@ -162,3 +163,134 @@ def crear_tarjeta_resultado(
     )
 
     return tarjeta, etiqueta_valor
+
+
+def crear_tabla(padre, columnas, altura=6):
+
+    contenedor = ctk.CTkFrame(
+        padre,
+        fg_color="transparent"
+    )
+
+    contenedor.grid_columnconfigure(0, weight=1)
+    contenedor.grid_rowconfigure(0, weight=1)
+
+    # Configurar apariencia de la tabla
+    estilo = ttk.Style(padre)
+
+    estilo.theme_use("clam")
+
+    estilo.configure(
+        "SimuMath.Treeview",
+        background=COLORES["entrada"],
+        foreground=COLORES["texto"],
+        fieldbackground=COLORES["entrada"],
+        borderwidth=0,
+        rowheight=32,
+        font=FUENTES["pequena"]
+    )
+
+    estilo.configure(
+        "SimuMath.Treeview.Heading",
+        background=COLORES["borde"],
+        foreground=COLORES["texto"],
+        font=("Segoe UI", 12, "bold"),
+        relief="flat"
+    )
+
+    estilo.map(
+        "SimuMath.Treeview",
+        background=[
+            ("selected", COLORES["principal"])
+        ],
+        foreground=[
+            ("selected", COLORES["texto"])
+        ]
+    )
+
+    # Crear la tabla
+    tabla = ttk.Treeview(
+        contenedor,
+        columns=columnas,
+        show="headings",
+        height=altura,
+        style="SimuMath.Treeview"
+    )
+
+    # Configurar columnas
+    for columna in columnas:
+
+        tabla.heading(
+            columna,
+            text=columna
+        )
+
+        tabla.column(
+            columna,
+            width=110,
+            minwidth=70,
+            anchor="center"
+        )
+
+    # Barra de desplazamiento vertical
+    scroll_vertical = ttk.Scrollbar(
+        contenedor,
+        orient="vertical",
+        command=tabla.yview
+    )
+
+    tabla.configure(
+        yscrollcommand=scroll_vertical.set
+    )
+
+    # Barra de desplazamiento horizontal
+    scroll_horizontal = ttk.Scrollbar(
+        contenedor,
+        orient="horizontal",
+        command=tabla.xview
+    )
+
+    tabla.configure(
+        xscrollcommand=scroll_horizontal.set
+    )
+
+    tabla.grid(
+        row=0,
+        column=0,
+        sticky="nsew"
+    )
+
+    scroll_vertical.grid(
+        row=0,
+        column=1,
+        sticky="ns"
+    )
+
+    scroll_horizontal.grid(
+        row=1,
+        column=0,
+        sticky="ew"
+    )
+
+    return contenedor, tabla
+
+
+def limpiar_tabla(tabla):
+
+    for fila in tabla.get_children():
+
+        tabla.delete(fila)
+
+
+def llenar_tabla(tabla, filas):
+
+    limpiar_tabla(tabla)
+
+    for fila in filas:
+
+        tabla.insert(
+            "",
+            "end",
+            values=fila
+        )
+        

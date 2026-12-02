@@ -17,6 +17,7 @@ from interfaz.componentes import (
 
 from interfaz.vista_inicio import VistaInicio
 from interfaz.vista_errores import VistaErrores
+from interfaz.vista_binarios import VistaBinarios
 
 
 class VentanaPrincipal(ctk.CTk):
@@ -219,8 +220,7 @@ class VentanaPrincipal(ctk.CTk):
                 boton.configure(
                     fg_color="transparent"
                 )
-
-
+                
     def mostrar_vista(self, destino):
 
         # Eliminar la vista anterior
@@ -239,10 +239,17 @@ class VentanaPrincipal(ctk.CTk):
                 self.mostrar_vista
             )
 
-        # Vista de teoría del error
+        # Teoría del error
         elif destino == "errores":
 
             self.vista_actual = VistaErrores(
+                self.area_contenido
+            )
+
+        # Conversión binaria
+        elif destino == "binarios":
+
+            self.vista_actual = VistaBinarios(
                 self.area_contenido
             )
 
@@ -258,6 +265,8 @@ class VentanaPrincipal(ctk.CTk):
             fill="both",
             expand=True
         )
+
+   
 
 
     def crear_vista_temporal(self, destino):
