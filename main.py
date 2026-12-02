@@ -5,6 +5,9 @@ from utilidades.funciones import (
 )
 
 from metodos.errores import calcular_errores
+from metodos.biseccion import calcular_biseccion
+
+from metodos.newton_raphson import calcular_newton_raphson
 
 from metodos.binarios import (
     decimal_a_binario,
@@ -139,6 +142,110 @@ def prueba_taylor():
     else:
         print("No fue posible determinar la cota.")
 
+def prueba_biseccion():
+
+    print("\nPRUEBA 5: MÉTODO DE BISECCIÓN")
+
+    resultado = calcular_biseccion(
+        funcion_texto="x^3 - x - 2",
+        a=1,
+        b=2,
+        tolerancia=1e-5,
+        max_iteraciones=100
+    )
+
+    print("Función:", resultado["funcion"])
+
+    print("\nTABLA DE ITERACIONES")
+
+    print(
+        f'{"n":>3} '
+        f'{"a":>12} '
+        f'{"b":>12} '
+        f'{"p":>12} '
+        f'{"f(p)":>12} '
+        f'{"Cota error":>12}'
+    )
+
+    for paso in resultado["pasos"]:
+
+        print(
+            f'{paso["iteracion"]:>3} '
+            f'{paso["a"]:>12.8f} '
+            f'{paso["b"]:>12.8f} '
+            f'{paso["p"]:>12.8f} '
+            f'{paso["fp"]:>12.8f} '
+            f'{paso["cota_error"]:>12.8f}'
+        )
+
+    print("\nRESULTADOS")
+
+    print("Raíz aproximada:", resultado["raiz"])
+
+    print("f(p):", resultado["valor_funcion"])
+
+    print("Iteraciones:", resultado["iteraciones"])
+
+    print("Cota del error:", resultado["cota_error"])
+
+    print("Convergencia:", resultado["convergencia"])
+
+    print("Mensaje:", resultado["mensaje"])
+
+
+def prueba_newton_raphson():
+
+    print("\nPRUEBA 6: MÉTODO DE NEWTON-RAPHSON")
+
+    resultado = calcular_newton_raphson(
+        funcion_texto="x^3 - x - 2",
+        p0=1.5,
+        tolerancia=1e-5,
+        max_iteraciones=100
+    )
+
+    print("Función:", resultado["funcion"])
+
+    print("Derivada:", resultado["derivada"])
+
+    print("\nTABLA DE ITERACIONES")
+
+    print(
+        f'{"n":>3} '
+        f'{"p anterior":>12} '
+        f'{"f(p ant.)":>12} '
+        f'{"Derivada":>12} '
+        f'{"p nuevo":>12} '
+        f'{"Error":>12}'
+    )
+
+    for paso in resultado["pasos"]:
+
+        print(
+            f'{paso["iteracion"]:>3} '
+            f'{paso["p_anterior"]:>12.8f} '
+            f'{paso["f_p_anterior"]:>12.8f} '
+            f'{paso["derivada_p_anterior"]:>12.8f} '
+            f'{paso["p"]:>12.8f} '
+            f'{paso["error_absoluto"]:>12.8f}'
+        )
+
+    print("\nRESULTADOS")
+
+    print("Raíz aproximada:", resultado["raiz"])
+
+    print("f(p):", resultado["valor_funcion"])
+
+    print("Iteraciones:", resultado["iteraciones"])
+
+    print("Error absoluto aproximado:",
+          resultado["error_absoluto"])
+
+    print("Convergencia:", resultado["convergencia"])
+
+    print("Mensaje:", resultado["mensaje"])
+
+
 
 def main():
 
@@ -154,6 +261,11 @@ def main():
 
     prueba_taylor()
 
+    prueba_biseccion()
+
+    prueba_newton_raphson()
+
 
 if __name__ == "__main__":
     main()
+
