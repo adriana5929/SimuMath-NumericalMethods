@@ -1,5 +1,6 @@
 from utilidades.validaciones import validar_numero
-
+import sympy as sp
+from utilidades.funciones import x
 
 def error_absoluto(valor_exacto, valor_aproximado):
     """
@@ -67,3 +68,73 @@ def calcular_errores(valor_exacto, valor_aproximado):
             valor_exacto, valor_aproximado
         )
     }
+
+def calcular_cota_interpolacion(funcion, nodos, punto):
+    """
+    Calcula la cota superior del error
+    de interpolación en un punto.
+    """
+
+    orden = len(nodos)
+
+    derivada = sp.diff(funcion, x, orden)
+
+    intervalo = sp.Interval(
+        min(min(nodos), punto),
+        max(max(nodos), punto)
+    )
+
+    try:
+
+        dominio = sp.calculus.util.continuous_domain(
+            derivada,
+            x,
+            sp.S.Reals
+        )
+
+        if intervalo.is_subset(dominio) is not True:
+
+            raise ValueError(
+                "La derivada no es continua en el intervalo."
+            )
+
+        maximo = sp.maximum(
+            sp.Abs(derivada),
+            x,
+            intervalo
+        )
+
+        if (
+            maximo.is_real is not True
+            or maximo.is_finite is not True
+        ):
+            raise ValueError("Máximo no determinado.")
+
+        M = float(maximo)
+
+        producto = 1.0
+
+        for xi in nodos:
+
+            producto *= abs(punto - xi)
+
+        cota = (
+            M * producto
+            / int(sp.factorial(orden))
+        )
+
+        return {
+            "derivada": derivada,
+            "orden": orden,
+            "M": M,
+            "cota_error": cota
+        }
+
+    except Exception:
+
+        return {
+            "derivada": derivada,
+            "orden": orden,
+            "M": None,
+            "cota_error": None
+        }

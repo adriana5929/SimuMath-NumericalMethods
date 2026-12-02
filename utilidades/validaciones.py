@@ -105,3 +105,47 @@ def validar_puntos(nodos, valores):
         )
 
     return nodos, valores
+
+def validar_nodos(nodos):
+    """
+    Valida los valores de x utilizados
+    en la interpolación.
+    """
+
+    if len(nodos) < 2:
+        raise ValueError(
+            "Se necesitan al menos dos nodos."
+        )
+
+    nodos = [
+        validar_numero(valor, f"x{i}")
+        for i, valor in enumerate(nodos)
+    ]
+
+    if len(set(nodos)) != len(nodos):
+        raise ValueError(
+            "Los nodos de interpolación no pueden repetirse."
+        )
+
+    return nodos
+
+
+def validar_puntos(nodos, valores):
+    """
+    Valida los nodos x y sus correspondientes
+    valores y.
+    """
+
+    nodos = validar_nodos(nodos)
+
+    if len(nodos) != len(valores):
+        raise ValueError(
+            "La cantidad de valores x e y debe ser igual."
+        )
+
+    valores = [
+        validar_numero(valor, f"y{i}")
+        for i, valor in enumerate(valores)
+    ]
+
+    return nodos, valores
