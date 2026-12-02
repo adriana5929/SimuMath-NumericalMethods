@@ -21,6 +21,15 @@ from metodos.diferencias_divididas import (
 
 from metodos.taylor import calcular_taylor
 
+from metodos.secante import calcular_secante
+
+from metodos.falsa_posicion import (
+    calcular_falsa_posicion
+)
+
+
+
+
 
 def prueba_funciones():
 
@@ -389,6 +398,124 @@ def prueba_diferencias_divididas():
 
     print("Cota del error:", resultado["cota_error"])
 
+def prueba_secante():
+
+    print("\nPRUEBA 9: MÉTODO DE LA SECANTE")
+
+    resultado = calcular_secante(
+        funcion_texto="x^3 - x - 2",
+        p0=1,
+        p1=2,
+        tolerancia=1e-5,
+        max_iteraciones=100
+    )
+
+    print("Función:", resultado["funcion"])
+
+    print("\nTABLA DE ITERACIONES")
+
+    print(
+        f'{"n":>3} '
+        f'{"p0":>12} '
+        f'{"p1":>12} '
+        f'{"p nuevo":>12} '
+        f'{"f(p)":>12} '
+        f'{"Error":>12}'
+    )
+
+    for paso in resultado["pasos"]:
+
+        print(
+            f'{paso["iteracion"]:>3} '
+            f'{paso["p0"]:>12.8f} '
+            f'{paso["p1"]:>12.8f} '
+            f'{paso["p"]:>12.8f} '
+            f'{paso["fp"]:>12.8f} '
+            f'{paso["error_absoluto"]:>12.8f}'
+        )
+
+    print("\nRESULTADOS")
+
+    print("Raíz aproximada:", resultado["raiz"])
+
+    print("f(p):", resultado["valor_funcion"])
+
+    print("Iteraciones:", resultado["iteraciones"])
+
+    print("Error absoluto:", resultado["error_absoluto"])
+
+    print("Error relativo:", resultado["error_relativo"])
+
+    print("Error porcentual:", resultado["error_porcentual"])
+
+    print("Convergencia:", resultado["convergencia"])
+
+    print("Mensaje:", resultado["mensaje"])
+
+
+def prueba_falsa_posicion():
+
+    print("\nPRUEBA 10: MÉTODO DE FALSA POSICIÓN")
+
+    resultado = calcular_falsa_posicion(
+        funcion_texto="x^3 - x - 2",
+        a=1,
+        b=2,
+        tolerancia=1e-5,
+        max_iteraciones=100
+    )
+
+    print("Función:", resultado["funcion"])
+
+    print("\nTABLA DE ITERACIONES")
+
+    print(
+        f'{"n":>3} '
+        f'{"a":>12} '
+        f'{"b":>12} '
+        f'{"p":>12} '
+        f'{"f(p)":>12} '
+        f'{"Error":>12}'
+    )
+
+    for paso in resultado["pasos"]:
+
+        error = paso["error_absoluto"]
+
+        if error is None:
+            error_texto = "-"
+        else:
+            error_texto = f"{error:.8f}"
+
+        print(
+            f'{paso["iteracion"]:>3} '
+            f'{paso["a"]:>12.8f} '
+            f'{paso["b"]:>12.8f} '
+            f'{paso["p"]:>12.8f} '
+            f'{paso["fp"]:>12.8f} '
+            f'{error_texto:>12}'
+        )
+
+    print("\nRESULTADOS")
+
+    print("Raíz aproximada:", resultado["raiz"])
+
+    print("f(p):", resultado["valor_funcion"])
+
+    print("Iteraciones:", resultado["iteraciones"])
+
+    print("Error absoluto:", resultado["error_absoluto"])
+
+    print("Error relativo:", resultado["error_relativo"])
+
+    print("Error porcentual:", resultado["error_porcentual"])
+
+    print("Convergencia:", resultado["convergencia"])
+
+    print("Mensaje:", resultado["mensaje"])
+
+
+
 def main():
 
     print("=" * 50)
@@ -410,6 +537,10 @@ def main():
     prueba_lagrange()
 
     prueba_diferencias_divididas()
+
+    prueba_secante()
+
+    prueba_falsa_posicion()
 
 
 if __name__ == "__main__":
