@@ -183,7 +183,7 @@ def crear_tabla(padre, columnas, altura=6):
     estilo.configure(
         "SimuMath.Treeview",
         background=COLORES["entrada"],
-        foreground="#FFFFFF",
+        foreground=COLORES["texto"],
         fieldbackground=COLORES["entrada"],
         borderwidth=0,
         rowheight=32,
@@ -216,6 +216,9 @@ def crear_tabla(padre, columnas, altura=6):
         height=altura,
         style="SimuMath.Treeview"
     )
+
+    tabla.tag_configure("fila_par", background="#FFFFFF", foreground=COLORES["texto"])
+    tabla.tag_configure("fila_impar", background="#F3F7FC", foreground=COLORES["texto"])
 
     # Configurar columnas
     for columna in columnas:
@@ -286,13 +289,9 @@ def llenar_tabla(tabla, filas):
 
     limpiar_tabla(tabla)
 
-    for fila in filas:
-
-        tabla.insert(
-            "",
-            "end",
-            values=fila
-        )
+    for indice, fila in enumerate(filas):
+        etiqueta = "fila_par" if indice % 2 == 0 else "fila_impar"
+        tabla.insert("", "end", values=fila, tags=(etiqueta,))
         
 
 
@@ -324,5 +323,7 @@ def mostrar_procedimiento(textbox, texto):
             area_texto.tag_add("formula", inicio, fin)
 
     textbox.configure(state="disabled")
+
+
 
 
