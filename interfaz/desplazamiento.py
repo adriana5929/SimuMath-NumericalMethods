@@ -1,3 +1,5 @@
+import tkinter as tk
+
 import customtkinter as ctk
 
 
@@ -5,12 +7,29 @@ class Desplazable(ctk.CTkScrollableFrame):
     """Marco desplazable con acumulación de eventos del panel táctil."""
 
     def __init__(self, *args, **kwargs):
+        self._enlace_tactil = None
+        self._raiz_tactil = None
         self._desplazamiento_pendiente = 0.0
         super().__init__(*args, **kwargs)
         self._desplazamiento_tactil_pendiente = 0.0
         version_tk = tuple(int(parte) for parte in self.tk.call("package", "provide", "Tk").split(".")[:2])
         if version_tk >= (9, 0):
-            self.bind_all("<TouchpadScroll>", self._desplazar_panel_tactil, add="+")
+            self._raiz_tactil = self.winfo_toplevel()
+            self._enlace_tactil = self._raiz_tactil.bind_all(
+                "<TouchpadScroll>", self._desplazar_panel_tactil, add="+"
+            )
+
+    def destroy(self):
+        if self._enlace_tactil and self._raiz_tactil:
+            try:
+                self._raiz_tactil._unbind(
+                    ("bind", "all", "<TouchpadScroll>"), self._enlace_tactil
+                )
+            except tk.TclError:
+                pass
+            self._enlace_tactil = None
+            self._raiz_tactil = None
+        super().destroy()
 
     def _mouse_wheel_all(self, event):
         # CustomTkinter registra este método con bind_all en Windows.
@@ -37,7 +56,7 @@ class Desplazable(ctk.CTkScrollableFrame):
                 self.tk.call("tk::PreciseScrollDeltas", event.delta)
             )
             delta_y = int(delta_y)
-        except (self.tk.TclError, ValueError, TypeError):
+        except (tk.TclError, ValueError, TypeError):
             return "break"
 
         escala = float(self.tk.call("tk", "scaling"))
@@ -47,3 +66,5 @@ class Desplazable(ctk.CTkScrollableFrame):
             self._parent_canvas.yview_scroll(unidades, "units")
             self._desplazamiento_tactil_pendiente -= unidades
         return "break"
+
+
