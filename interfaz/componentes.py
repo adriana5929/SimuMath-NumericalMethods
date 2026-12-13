@@ -183,7 +183,7 @@ def crear_tabla(padre, columnas, altura=6):
     estilo.configure(
         "SimuMath.Treeview",
         background=COLORES["entrada"],
-        foreground=COLORES["texto"],
+        foreground="#FFFFFF",
         fieldbackground=COLORES["entrada"],
         borderwidth=0,
         rowheight=32,
@@ -192,8 +192,8 @@ def crear_tabla(padre, columnas, altura=6):
 
     estilo.configure(
         "SimuMath.Treeview.Heading",
-        background=COLORES["borde"],
-        foreground=COLORES["texto"],
+        background=COLORES["menu"],
+        foreground="#FFFFFF",
         font=("Segoe UI", 12, "bold"),
         relief="flat"
     )
@@ -204,7 +204,7 @@ def crear_tabla(padre, columnas, altura=6):
             ("selected", COLORES["principal"])
         ],
         foreground=[
-            ("selected", COLORES["texto"])
+            ("selected", "#FFFFFF")
         ]
     )
 
@@ -294,3 +294,35 @@ def llenar_tabla(tabla, filas):
             values=fila
         )
         
+
+
+
+
+def mostrar_procedimiento(textbox, texto):
+    """Muestra el procedimiento con títulos y fórmulas resaltados."""
+    textbox.configure(state="normal")
+    textbox.delete("1.0", "end")
+    textbox.insert("1.0", texto)
+
+    area_texto = textbox._textbox
+    area_texto.configure(font=("Segoe UI", 13), padx=16, pady=14, spacing1=2, spacing3=3)
+    area_texto.tag_configure("seccion", foreground=COLORES["principal"],
+                             font=("Segoe UI", 13, "bold"), spacing1=10, spacing3=4)
+    area_texto.tag_configure("formula", foreground=COLORES["acento"],
+                             font=("Consolas", 12))
+
+    for numero, linea in enumerate(texto.splitlines(), start=1):
+        limpia = linea.strip()
+        if not limpia or set(limpia) <= {"-", "="}:
+            continue
+        inicio = f"{numero}.0"
+        fin = f"{numero}.end"
+        letras = [caracter for caracter in limpia if caracter.isalpha()]
+        if letras and limpia == limpia.upper() and len(limpia) < 90:
+            area_texto.tag_add("seccion", inicio, fin)
+        elif " = " in limpia and len(limpia) < 150:
+            area_texto.tag_add("formula", inicio, fin)
+
+    textbox.configure(state="disabled")
+
+

@@ -40,7 +40,7 @@ class VistaInicio(Desplazable):
 
         bienvenida = ctk.CTkFrame(
             self,
-            fg_color="#172554",
+            fg_color=COLORES["menu"],
             corner_radius=15
         )
 
@@ -56,7 +56,7 @@ class VistaInicio(Desplazable):
             bienvenida,
             text="Bienvenido a SimuMath",
             font=FUENTES["titulo"],
-            text_color=COLORES["texto"]
+            text_color=COLORES["menu_text"]
         ).pack(
             anchor="w",
             padx=25,
@@ -82,7 +82,7 @@ class VistaInicio(Desplazable):
                 "y representaciones gráficas."
             ),
             font=FUENTES["normal"],
-            text_color="#CBD5E1",
+            text_color=COLORES["menu_texto_secundario"],
             wraplength=650,
             justify="left"
         ).pack(
@@ -295,3 +295,8 @@ class VistaInicio(Desplazable):
             column=0,
             pady=25
         )
+
+
+
+
+

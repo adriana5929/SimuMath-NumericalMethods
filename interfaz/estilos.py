@@ -3,19 +3,23 @@ import customtkinter as ctk
 
 # Configuración de colores
 COLORES = {
-    "fondo": "#0B1120",
-    "menu": "#111827",
-    "tarjeta": "#1E293B",
-    "principal": "#2563EB",
-    "principal_hover": "#1D4ED8",
-    "acento": "#60A5FA",
-    "texto": "#F8FAFC",
-    "texto_secundario": "#94A3B8",
-    "borde": "#334155",
-    "entrada": "#0F172A",
-    "exito": "#22C55E",
-    "error": "#EF4444",
-    "advertencia": "#F59E0B"
+    "fondo": "#F3F7FC",
+    "menu": "#0B214A",
+    "menu_text": "#FFFFFF",
+    "menu_texto_secundario": "#C6D5EA",
+    "menu_hover": "#173665",
+    "tarjeta": "#FFFFFF",
+    "principal": "#1D63E9",
+    "principal_hover": "#1554CC",
+    "acento": "#12A88A",
+    "turquesa": "#12A88A",
+    "texto": "#102A56",
+    "texto_secundario": "#536987",
+    "borde": "#D7E2F0",
+    "entrada": "#FFFFFF",
+    "exito": "#108A68",
+    "error": "#C83C4A",
+    "advertencia": "#A96800"
 }
 
 
@@ -28,7 +32,8 @@ FUENTES = {
     "pequena": ("Segoe UI", 12),
     "boton": ("Segoe UI", 14, "bold"),
     "resultado": ("Segoe UI", 26, "bold"),
-    "codigo": ("Consolas", 13)
+    "codigo": ("Consolas", 13),
+    "procedimiento": ("Segoe UI", 13)
 }
 
 
@@ -47,6 +52,8 @@ def configurar_tema():
     de la aplicación.
     """
 
-    ctk.set_appearance_mode("dark")
+    ctk.set_appearance_mode("light")
 
     ctk.set_default_color_theme("blue")
+
+

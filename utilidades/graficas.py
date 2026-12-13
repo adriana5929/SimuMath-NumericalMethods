@@ -8,10 +8,10 @@ from utilidades.funciones import (
 
 
 # Colores de las gráficas
-COLOR_FUNCION = "#2563EB"
-COLOR_POLINOMIO = "#F59E0B"
-COLOR_RAIZ = "#16A34A"
-COLOR_PUNTOS = "#DC2626"
+COLOR_FUNCION = "#1D63E9"
+COLOR_POLINOMIO = "#12A88A"
+COLOR_RAIZ = "#12A88A"
+COLOR_PUNTOS = "#E58B18"
 
 
 def crear_figura(titulo):
@@ -23,25 +23,29 @@ def crear_figura(titulo):
     figura = Figure(
         figsize=(7, 5),
         dpi=85,
-        layout="tight"
+        layout="tight",
+        facecolor="#FFFFFF"
     )
 
     ax = figura.add_subplot(111)
 
-    ax.set_title(titulo, fontsize=13)
+    ax.set_facecolor("#FFFFFF")
+
+    ax.set_title(titulo, fontsize=13, color="#102A56")
+    ax.tick_params(colors="#536987")
 
     ax.set_xlabel("x")
     ax.set_ylabel("y")
 
     ax.axhline(
         0,
-        color="gray",
+        color="#A7B7CC",
         linewidth=0.8
     )
 
     ax.axvline(
         0,
-        color="gray",
+        color="#A7B7CC",
         linewidth=0.8
     )
 
@@ -275,13 +279,13 @@ def graficar_raices(
 
             ax.axvline(
                 a,
-                color="gray",
+                color="#A7B7CC",
                 linestyle="--"
             )
 
             ax.axvline(
                 b,
-                color="gray",
+                color="#A7B7CC",
                 linestyle="--"
             )
 
@@ -530,7 +534,7 @@ def graficar_taylor(resultado):
     # Centro de expansión
     ax.axvline(
         centro,
-        color="gray",
+        color="#A7B7CC",
         linestyle=":",
         label=f"Centro: {centro}"
     )
@@ -665,7 +669,7 @@ def graficar_interpolacion(resultado):
     # Línea vertical de referencia
     ax.axvline(
         punto,
-        color="gray",
+        color="#A7B7CC",
         linestyle=":",
         alpha=0.6
     )
@@ -714,6 +718,7 @@ def graficar_ajuste_curvas(resultado):
                marker="x", s=55, label="Valores ajustados", zorder=6)
     ax.legend(fontsize=8)
     return figura
+
 
 
 

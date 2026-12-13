@@ -156,6 +156,7 @@ def calcular_lagrange(
         "derivada_residuo": residuo["derivada"],
         "M": residuo["M"],
         "cota_error": residuo["cota_error"],
+        "diagnostico_cota": residuo.get("diagnostico"),
         "extrapolacion": not min(nodos) <= punto <= max(nodos),
         "pasos": pasos
     }
