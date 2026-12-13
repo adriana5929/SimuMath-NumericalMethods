@@ -1,4 +1,6 @@
 from utilidades.validaciones import validar_numero
+import math
+
 import sympy as sp
 from utilidades.funciones import x
 
@@ -79,37 +81,67 @@ def calcular_cota_interpolacion(funcion, nodos, punto):
     try:
         dominio = sp.calculus.util.continuous_domain(derivada, x, sp.S.Reals)
         if intervalo.is_subset(dominio) is not True:
-            raise ValueError("La derivada no es continua en el intervalo.")
+            raise ValueError("La derivada no es continua en el intervalo de nodos y evaluación.")
+    except Exception as error:
+        return {"derivada": derivada, "orden": orden, "M": None,
+                "cota_error": None, "diagnostico": str(error)}
 
-        candidatos = list(intervalo.args)
-        derivada_siguiente = sp.diff(derivada, x)
-        if derivada_siguiente != 0:
-            criticos = sp.solveset(derivada_siguiente, x, domain=intervalo)
-            if criticos is sp.EmptySet or isinstance(criticos, sp.FiniteSet):
-                candidatos.extend(list(criticos))
-            else:
-                # function_range permite resolver otros casos simbólicos.
-                rango = sp.calculus.util.function_range(sp.Abs(derivada), x, intervalo)
-                if isinstance(rango, sp.Interval):
-                    maximo = rango.sup
-                elif isinstance(rango, sp.FiniteSet) and rango:
-                    maximo = max(rango, key=lambda v: float(v))
-                elif isinstance(rango, sp.Union):
-                    maximo = max((parte.sup for parte in rango.args if isinstance(parte, sp.Interval)), key=lambda v: float(v))
-                else:
-                    raise ValueError("No se pudo acotar la derivada en el intervalo.")
-                candidatos = []
-        if candidatos:
-            maximo = max((sp.Abs(derivada.subs(x, c)).evalf() for c in candidatos), key=lambda v: float(v))
-
+    try:
+        # M = max |f^(n+1)(x)| en el intervalo que contiene nodos y punto.
+        maximo = sp.N(sp.calculus.util.maximum(sp.Abs(derivada), x, intervalo))
         if maximo.is_real is not True or maximo.is_finite is not True:
-            raise ValueError("El máximo de la derivada no es finito.")
+            raise ValueError("SymPy no encontró un máximo real y finito.")
         M = float(maximo)
-        producto = 1.0
-        for xi in nodos:
-            producto *= abs(punto - xi)
-        cota = M * producto / float(sp.factorial(orden))
-        return {"derivada": derivada, "orden": orden, "M": M, "cota_error": cota}
-    except Exception:
-        return {"derivada": derivada, "orden": orden, "M": None, "cota_error": None}
+    except Exception as error_maximo:
+        # Respaldo exacto: evaluar extremos y puntos donde la derivada
+        # de f^(n+1) se anula.
+        try:
+            candidatos = list(intervalo.args)
+            siguiente = sp.diff(derivada, x)
+            if siguiente != 0:
+                trigonometria = list(siguiente.atoms(sp.sin, sp.cos))
+                puntos_trig = None
+                if len(trigonometria) == 1:
+                    trig = trigonometria[0]
+                    factor = sp.simplify(siguiente / trig)
+                    argumento = trig.args[0]
+                    puntos_trig = []
+                    pendiente = sp.diff(argumento, x)
+                    if (not pendiente.has(x) and pendiente.is_real is True and pendiente != 0
+                            and not factor.has(x) and factor.is_finite is True):
+                        intercepto = argumento.subs(x, 0)
+                        base = 0 if trig.func == sp.sin else sp.pi / 2
+                        u0 = float(pendiente * intervalo.start + intercepto)
+                        u1 = float(pendiente * intervalo.end + intercepto)
+                        minimo_u, maximo_u = min(u0, u1), max(u0, u1)
+                        k0 = math.floor((minimo_u - float(base)) / math.pi) - 1
+                        k1 = math.ceil((maximo_u - float(base)) / math.pi) + 1
+                        puntos_trig = []
+                        for k in range(k0, k1 + 1):
+                            raiz = sp.N((base + k * sp.pi - intercepto) / pendiente)
+                            if float(intervalo.start) <= float(raiz) <= float(intervalo.end):
+                                puntos_trig.append(raiz)
+                if puntos_trig is not None:
+                    candidatos.extend(puntos_trig)
+                else:
+                    criticos = sp.solveset(siguiente, x, domain=intervalo)
+                    if criticos is sp.EmptySet or isinstance(criticos, sp.FiniteSet):
+                        candidatos.extend(list(criticos))
+                    else:
+                        raise ValueError(f"Conjunto crítico no resuelto: {criticos}")
+            valores = [sp.N(sp.Abs(derivada.subs(x, c))) for c in candidatos]
+            maximo = max(valores, key=float)
+            M = float(maximo)
+        except Exception as error_respaldo:
+            detalle = f"Máximo: {error_maximo}. Respaldo: {error_respaldo}"
+            return {"derivada": derivada, "orden": orden, "M": None,
+                    "cota_error": None, "diagnostico": detalle}
+
+    producto = 1.0
+    for xi in nodos:
+        producto *= abs(punto - xi)
+    cota = M * producto / float(sp.factorial(orden))
+    return {"derivada": derivada, "orden": orden, "M": M,
+            "cota_error": cota, "diagnostico": None}
+
 

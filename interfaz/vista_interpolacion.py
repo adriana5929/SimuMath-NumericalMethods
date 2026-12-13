@@ -992,7 +992,7 @@ class VistaInterpolacion(Desplazable):
 
             valor = resultado.get(clave)
 
-            texto = self.formatear(valor)
+            texto = "" if clave == "cota_error" and valor is None else self.formatear(valor)
 
             if clave == "error_porcentual":
 
@@ -1023,14 +1023,8 @@ class VistaInterpolacion(Desplazable):
             color = COLORES["acento"]
 
         elif resultado.get("cota_error") is None:
-
-            mensaje = (
-                "Interpolación realizada. No fue "
-                "posible determinar automáticamente "
-                "la cota del error."
-            )
-
-            color = COLORES["advertencia"]
+            mensaje = ""
+            color = COLORES["texto_secundario"]
 
         else:
 
@@ -1373,13 +1367,6 @@ class VistaInterpolacion(Desplazable):
                 f"{self.formatear(cota)}\n"
             )
 
-        else:
-
-            texto += (
-                "\nNo fue posible determinar "
-                "automáticamente la cota del error.\n"
-            )
-
         return texto
 
 
@@ -1503,3 +1490,8 @@ class VistaInterpolacion(Desplazable):
             0,
             str(punto)
         )
+
+
+
+
+
