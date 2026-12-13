@@ -33,7 +33,9 @@ from utilidades.validaciones import (
 )
 
 
-class VistaRaices(ctk.CTkScrollableFrame):
+from interfaz.desplazamiento import Desplazable
+
+class VistaRaices(Desplazable):
 
     def __init__(self, padre):
 

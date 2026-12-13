@@ -18,7 +18,9 @@ from interfaz.componentes import (
 from metodos.errores import calcular_errores
 
 
-class VistaErrores(ctk.CTkScrollableFrame):
+from interfaz.desplazamiento import Desplazable
+
+class VistaErrores(Desplazable):
 
     def __init__(self, padre):
 
@@ -533,4 +535,5 @@ class VistaErrores(ctk.CTkScrollableFrame):
             0,
             "3.14"
         )
+
 

@@ -8,7 +8,9 @@ from metodos.ajuste_curvas import calcular_ajuste_curvas
 from utilidades.graficas import graficar_ajuste_curvas
 
 
-class VistaAjusteCurvas(ctk.CTkScrollableFrame):
+from interfaz.desplazamiento import Desplazable
+
+class VistaAjusteCurvas(Desplazable):
     """Interfaz para ajustar una curva a datos tabulados."""
     def __init__(self, padre):
         super().__init__(padre, fg_color=COLORES["fondo"], corner_radius=0)
@@ -66,5 +68,6 @@ class VistaAjusteCurvas(ctk.CTkScrollableFrame):
             self.panel.mostrar(graficar_ajuste_curvas(result))
         except (ValueError, TypeError, ArithmeticError) as error:
             messagebox.showerror("Error en los datos", str(error), parent=self.winfo_toplevel())
+
 
 

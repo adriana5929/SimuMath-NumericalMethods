@@ -31,7 +31,9 @@ from utilidades.validaciones import (
 )
 
 
-class VistaInterpolacion(ctk.CTkScrollableFrame):
+from interfaz.desplazamiento import Desplazable
+
+class VistaInterpolacion(Desplazable):
 
     def __init__(self, padre):
 

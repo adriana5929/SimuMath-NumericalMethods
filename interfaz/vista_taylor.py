@@ -27,7 +27,9 @@ from utilidades.validaciones import (
 )
 
 
-class VistaTaylor(ctk.CTkScrollableFrame):
+from interfaz.desplazamiento import Desplazable
+
+class VistaTaylor(Desplazable):
 
     def __init__(self, padre):
 
