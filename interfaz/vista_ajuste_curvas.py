@@ -26,7 +26,10 @@ class VistaAjusteCurvas(ctk.CTkScrollableFrame):
         self.y_entry.master.grid(row=0, column=1, sticky="ew", padx=20, pady=15)
         _, self.degree_entry = crear_campo(form, "Grado del polinomio", valor_inicial="1")
         self.degree_entry.master.grid(row=1, column=0, sticky="ew", padx=20, pady=10)
-        crear_boton(form, "Calcular ajuste", self.calcular, 180).grid(row=1, column=1, sticky="w", padx=20, pady=10)
+        botones = ctk.CTkFrame(form, fg_color="transparent")
+        botones.grid(row=1, column=1, sticky="w", padx=20, pady=10)
+        crear_boton(botones, "Calcular ajuste", self.calcular, 180).pack(side="left", padx=(0, 8))
+        crear_boton(botones, "Cargar ejemplo", self.cargar_ejemplo, 150).pack(side="left")
 
         out = crear_tarjeta(self)
         out.grid(row=2, column=0, sticky="ew", padx=25, pady=10)
@@ -37,6 +40,13 @@ class VistaAjusteCurvas(ctk.CTkScrollableFrame):
         graph.grid(row=3, column=0, sticky="nsew", padx=25, pady=(10, 25))
         self.panel = PanelGrafica(graph)
         self.panel.pack(fill="both", expand=True, padx=20, pady=20)
+
+    def cargar_ejemplo(self):
+        """Rellena el formulario con datos para un ajuste cuadrático."""
+        ejemplos = {self.x_entry: "0, 1, 2, 3, 4", self.y_entry: "1.2, 2.8, 5.1, 7.9, 11.2", self.degree_entry: "2"}
+        for entrada, valor in ejemplos.items():
+            entrada.delete(0, "end")
+            entrada.insert(0, valor)
 
     def calcular(self):
         try:
@@ -56,3 +66,5 @@ class VistaAjusteCurvas(ctk.CTkScrollableFrame):
             self.panel.mostrar(graficar_ajuste_curvas(result))
         except (ValueError, TypeError, ArithmeticError) as error:
             messagebox.showerror("Error en los datos", str(error), parent=self.winfo_toplevel())
+
+
