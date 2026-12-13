@@ -63,17 +63,16 @@ class PanelGrafica(ctk.CTkFrame):
 
     def limpiar(self):
 
-        if self.toolbar is not None:
+        # Figure.clear actualiza el historial de la barra de navegación.
+        # Debe ejecutarse mientras la barra todavía existe.
+        if self.figura is not None:
+            self.figura.clear()
+            self.figura = None
 
+        if self.toolbar is not None:
             self.toolbar.destroy()
             self.toolbar = None
 
         if self.canvas is not None:
-
             self.canvas.get_tk_widget().destroy()
             self.canvas = None
-
-        if self.figura is not None:
-
-            self.figura.clear()
-            self.figura = None
