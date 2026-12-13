@@ -152,10 +152,9 @@ def calcular_falsa_posicion(
                 break
 
             # Criterio de parada
-            if (
+            if abs(fp) <= tolerancia or (
                 error_absoluto is not None
                 and error_absoluto <= tolerancia
-                and abs(fp) <= tolerancia
             ):
 
                 convergencia = True
@@ -204,3 +203,6 @@ def calcular_falsa_posicion(
         "mensaje": mensaje,
         "pasos": pasos
     }
+
+
+

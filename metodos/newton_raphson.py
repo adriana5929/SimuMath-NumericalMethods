@@ -122,7 +122,7 @@ def calcular_newton_raphson(
         # Criterio de parada
         if fp == 0 or (
             error_absoluto <= tolerancia
-            and abs(fp) <= tolerancia
+            or abs(fp) <= tolerancia
         ):
 
             convergencia = True
@@ -158,3 +158,5 @@ def calcular_newton_raphson(
         "mensaje": mensaje,
         "pasos": pasos
     }
+
+
