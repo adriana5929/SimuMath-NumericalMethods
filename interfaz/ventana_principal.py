@@ -21,6 +21,7 @@ from interfaz.vista_binarios import VistaBinarios
 from interfaz.vista_raices import VistaRaices
 from interfaz.vista_taylor import VistaTaylor
 from interfaz.vista_interpolacion import VistaInterpolacion
+from interfaz.vista_ajuste_curvas import VistaAjusteCurvas
 
 class VentanaPrincipal(ctk.CTk):
 
@@ -136,7 +137,8 @@ class VentanaPrincipal(ctk.CTk):
             ("Conversión binaria", "binarios"),
             ("Series de Taylor", "taylor"),
             ("Búsqueda de raíces", "raices"),
-            ("Interpolación", "interpolacion")
+            ("Interpolación", "interpolacion"),
+            ("Ajuste de curvas", "ajuste_curvas")
         ]
 
         for i, (texto, destino) in enumerate(
@@ -276,6 +278,12 @@ class VentanaPrincipal(ctk.CTk):
                 self.area_contenido
             )
 
+        elif destino == "ajuste_curvas":
+
+            self.vista_actual = VistaAjusteCurvas(
+                self.area_contenido
+            )
+
         else:
 
             self.vista_actual = (
@@ -298,6 +306,7 @@ class VentanaPrincipal(ctk.CTk):
             "taylor": "Series de Taylor",
             "raices": "Búsqueda de raíces",
             "interpolacion": "Interpolación"
+            ,"ajuste_curvas": "Ajuste de curvas"
         }
 
         frame = ctk.CTkFrame(

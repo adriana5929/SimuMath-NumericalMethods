@@ -700,3 +700,18 @@ def graficar_interpolacion(resultado):
 
     return figura
 
+
+def graficar_ajuste_curvas(resultado):
+    """Grafica los datos observados y el polinomio ajustado."""
+    nodos = resultado["nodos"]
+    minimo, maximo = generar_intervalo(nodos, margen=0.15)
+    figura, ax = crear_figura(f"Ajuste polinómico de grado {resultado['grado']}")
+    dibujar_funcion(ax, resultado["polinomio_expandido"], minimo, maximo,
+                    etiqueta="Curva ajustada", color=COLOR_POLINOMIO, estilo="--")
+    ax.scatter(nodos, resultado["valores"], color=COLOR_RAIZ, s=55,
+               label="Datos observados", zorder=5)
+    ax.scatter(nodos, resultado["valores_ajustados"], color=COLOR_PUNTOS,
+               marker="x", s=55, label="Valores ajustados", zorder=6)
+    ax.legend(fontsize=8)
+    return figura
+

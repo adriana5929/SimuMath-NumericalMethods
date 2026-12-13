@@ -98,11 +98,10 @@ def calcular_cota_interpolacion(funcion, nodos, punto):
                 "La derivada no es continua en el intervalo."
             )
 
-        maximo = sp.maximum(
-            sp.Abs(derivada),
-            x,
-            intervalo
+        rango = sp.calculus.util.function_range(
+            sp.Abs(derivada), x, intervalo
         )
+        maximo = rango.sup if isinstance(rango, sp.Interval) else None
 
         if (
             maximo.is_real is not True
