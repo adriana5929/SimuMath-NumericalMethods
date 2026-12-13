@@ -1,3 +1,5 @@
+import tkinter as tk
+
 import customtkinter as ctk
 
 from interfaz.estilos import (
@@ -39,6 +41,7 @@ class VentanaPrincipal(ctk.CTk):
         )
 
         self.minsize(950, 650)
+        self.state("zoomed")
 
         self.configure(
             fg_color=COLORES["fondo"]
@@ -61,6 +64,25 @@ class VentanaPrincipal(ctk.CTk):
 
         # Mostrar la pantalla inicial
         self.mostrar_vista("inicio")
+
+    def destroy(self):
+        """Evita borrar dos veces comandos Tcl al cerrar la ventana raíz."""
+        comandos = self._tclCommands
+        if comandos is not None:
+            comandos_validos = []
+            comandos_vistos = set()
+            for nombre in comandos:
+                if nombre in comandos_vistos:
+                    continue
+                comandos_vistos.add(nombre)
+                try:
+                    existe = self.tk.call("info", "commands", nombre)
+                except tk.TclError:
+                    continue
+                if existe:
+                    comandos_validos.append(nombre)
+            self._tclCommands = comandos_validos
+        super().destroy()
 
 
     def crear_menu_lateral(self):
@@ -360,5 +382,6 @@ class VentanaPrincipal(ctk.CTk):
         ).pack(pady=(15, 40))
 
         return frame
+
 
 
