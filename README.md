@@ -257,6 +257,9 @@ Actividades pendientes:
 Proyecto desarrollado por estudiantes del programa
 de Ingeniería de Sistemas.
 
+-Adriana Milena Noscue Dagua
+-Karen Sofia Lopez Botero
+
 Universidad del Valle.
 
 Asignatura: Simulación y Computación Numérica.
