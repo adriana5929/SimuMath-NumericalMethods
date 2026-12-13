@@ -12,7 +12,8 @@ from interfaz.componentes import (
     crear_tarjeta_resultado,
     crear_tabla,
     llenar_tabla,
-    limpiar_tabla
+    limpiar_tabla,
+    mostrar_procedimiento
 )
 
 from interfaz.componentes_graficos import PanelGrafica
@@ -272,7 +273,7 @@ class VistaRaices(Desplazable):
             fg_color="transparent",
             border_width=1,
             border_color=COLORES["borde"],
-            hover_color=COLORES["entrada"]
+            hover_color=COLORES["borde"]
         ).pack(
             side="left",
             padx=5
@@ -287,7 +288,7 @@ class VistaRaices(Desplazable):
             fg_color="transparent",
             border_width=1,
             border_color=COLORES["borde"],
-            hover_color=COLORES["entrada"]
+            hover_color=COLORES["borde"]
         ).pack(
             side="left",
             padx=5
@@ -397,7 +398,7 @@ class VistaRaices(Desplazable):
 
         ctk.CTkLabel(
             tarjeta,
-            text="Procedimiento matemático",
+            text="Desarrollo paso a paso",
             font=FUENTES["encabezado"],
             text_color=COLORES["texto"]
         ).pack(
@@ -1088,24 +1089,7 @@ class VistaRaices(Desplazable):
 
     def mostrar_texto(self, texto):
 
-        self.texto_procedimiento.configure(
-            state="normal"
-        )
-
-        self.texto_procedimiento.delete(
-            "1.0",
-            "end"
-        )
-
-        self.texto_procedimiento.insert(
-            "1.0",
-            texto
-        )
-
-        self.texto_procedimiento.configure(
-            state="disabled"
-        )
-
+        mostrar_procedimiento(self.texto_procedimiento, texto)
 
     def formatear(self, valor):
 
@@ -1206,3 +1190,8 @@ class VistaRaices(Desplazable):
             self.entradas_parametros["b"].insert(
                 0, "2"
             )
+
+
+
+
+

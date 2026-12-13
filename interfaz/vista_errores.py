@@ -12,7 +12,8 @@ from interfaz.componentes import (
     crear_tarjeta,
     crear_campo,
     crear_boton,
-    crear_tarjeta_resultado
+    crear_tarjeta_resultado,
+    mostrar_procedimiento
 )
 
 from metodos.errores import calcular_errores
@@ -160,7 +161,7 @@ class VistaErrores(Desplazable):
             fg_color="transparent",
             border_width=1,
             border_color=COLORES["borde"],
-            hover_color=COLORES["entrada"]
+            hover_color=COLORES["borde"]
         ).pack(
             side="left",
             padx=5
@@ -175,7 +176,7 @@ class VistaErrores(Desplazable):
             fg_color="transparent",
             border_width=1,
             border_color=COLORES["borde"],
-            hover_color=COLORES["entrada"]
+            hover_color=COLORES["borde"]
         ).pack(
             side="left",
             padx=5
@@ -265,7 +266,7 @@ class VistaErrores(Desplazable):
 
         ctk.CTkLabel(
             tarjeta,
-            text="Procedimiento matemático",
+            text="Desarrollo paso a paso",
             font=FUENTES["encabezado"],
             text_color=COLORES["texto"]
         ).pack(
@@ -302,23 +303,8 @@ class VistaErrores(Desplazable):
 
     def mostrar_procedimiento(self, texto):
 
-        self.texto_procedimiento.configure(
-            state="normal"
-        )
+        mostrar_procedimiento(self.texto_procedimiento, texto)
 
-        self.texto_procedimiento.delete(
-            "1.0",
-            "end"
-        )
-
-        self.texto_procedimiento.insert(
-            "1.0",
-            texto
-        )
-
-        self.texto_procedimiento.configure(
-            state="disabled"
-        )
     def calcular(self):
 
         try:
@@ -535,5 +521,10 @@ class VistaErrores(Desplazable):
             0,
             "3.14"
         )
+
+
+
+
+
 
 

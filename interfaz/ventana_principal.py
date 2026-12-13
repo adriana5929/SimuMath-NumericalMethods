@@ -108,7 +108,7 @@ class VentanaPrincipal(ctk.CTk):
             self.menu_lateral,
             text="Numerical Methods",
             font=FUENTES["pequena"],
-            text_color=COLORES["texto_secundario"]
+            text_color=COLORES["menu_texto_secundario"]
         ).grid(
             row=1,
             column=0,
@@ -121,7 +121,7 @@ class VentanaPrincipal(ctk.CTk):
             self.menu_lateral,
             text="MENÚ PRINCIPAL",
             font=("Segoe UI", 11, "bold"),
-            text_color=COLORES["texto_secundario"]
+            text_color=COLORES["menu_texto_secundario"]
         ).grid(
             row=2,
             column=0,
@@ -153,8 +153,8 @@ class VentanaPrincipal(ctk.CTk):
                 corner_radius=8,
                 font=FUENTES["normal"],
                 fg_color="transparent",
-                hover_color=COLORES["tarjeta"],
-                text_color=COLORES["texto"],
+                hover_color=COLORES["menu_hover"],
+                text_color=COLORES["menu_text"],
                 command=lambda d=destino: (
                     self.mostrar_vista(d)
                 )
@@ -175,7 +175,7 @@ class VentanaPrincipal(ctk.CTk):
             self.menu_lateral,
             text="Universidad del Valle",
             font=FUENTES["pequena"],
-            text_color=COLORES["texto_secundario"]
+            text_color=COLORES["menu_texto_secundario"]
         ).grid(
             row=11,
             column=0,
@@ -186,7 +186,7 @@ class VentanaPrincipal(ctk.CTk):
             self.menu_lateral,
             text="SimuMath v1.0",
             font=FUENTES["pequena"],
-            text_color=COLORES["texto_secundario"]
+            text_color=COLORES["menu_texto_secundario"]
         ).grid(
             row=12,
             column=0,
@@ -349,7 +349,7 @@ class VentanaPrincipal(ctk.CTk):
                 "tablas y gráficas."
             ),
             font=FUENTES["normal"],
-            text_color=COLORES["texto_secundario"],
+            text_color=COLORES["menu_texto_secundario"],
             wraplength=500
         ).pack(pady=10)
 
@@ -360,3 +360,5 @@ class VentanaPrincipal(ctk.CTk):
         ).pack(pady=(15, 40))
 
         return frame
+
+

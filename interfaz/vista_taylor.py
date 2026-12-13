@@ -12,7 +12,8 @@ from interfaz.componentes import (
     crear_tarjeta_resultado,
     crear_tabla,
     llenar_tabla,
-    limpiar_tabla
+    limpiar_tabla,
+    mostrar_procedimiento
 )
 
 from interfaz.componentes_graficos import PanelGrafica
@@ -218,7 +219,7 @@ class VistaTaylor(Desplazable):
             fg_color="transparent",
             border_width=1,
             border_color=COLORES["borde"],
-            hover_color=COLORES["entrada"]
+            hover_color=COLORES["borde"]
         ).pack(
             side="left",
             padx=5
@@ -233,7 +234,7 @@ class VistaTaylor(Desplazable):
             fg_color="transparent",
             border_width=1,
             border_color=COLORES["borde"],
-            hover_color=COLORES["entrada"]
+            hover_color=COLORES["borde"]
         ).pack(
             side="left",
             padx=5
@@ -330,7 +331,7 @@ class VistaTaylor(Desplazable):
             (
                 "cota_error",
                 "Cota del error",
-                "#C084FC"
+                COLORES["turquesa"]
             )
         ]
 
@@ -430,7 +431,7 @@ class VistaTaylor(Desplazable):
 
         ctk.CTkLabel(
             tarjeta,
-            text="Procedimiento matemático",
+            text="Desarrollo paso a paso",
             font=FUENTES["encabezado"],
             text_color=COLORES["texto"]
         ).pack(
@@ -819,24 +820,7 @@ class VistaTaylor(Desplazable):
 
     def actualizar_textbox(self, componente, texto):
 
-        componente.configure(
-            state="normal"
-        )
-
-        componente.delete(
-            "1.0",
-            "end"
-        )
-
-        componente.insert(
-            "1.0",
-            texto
-        )
-
-        componente.configure(
-            state="disabled"
-        )
-
+        mostrar_procedimiento(componente, texto)
 
     def formatear(self, valor):
 
@@ -902,3 +886,9 @@ class VistaTaylor(Desplazable):
             0,
             "0.5"
         )
+
+
+
+
+
+

@@ -71,3 +71,4 @@ class VistaAjusteCurvas(Desplazable):
 
 
 
+
