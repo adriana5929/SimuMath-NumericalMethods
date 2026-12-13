@@ -25,8 +25,18 @@ class PanelGrafica(ctk.CTkFrame):
 
     def mostrar(self, figura):
 
-        # Eliminar la gráfica anterior
-        self.limpiar()
+        # Mantener el canvas y la barra evita reconstruir widgets al cambiar
+        # de iteración en la vista de raíces.
+        if self.canvas is not None:
+            if self.figura is not None:
+                self.figura.clear()
+            self.figura = figura
+            self.canvas.figure = figura
+            figura.set_canvas(self.canvas)
+            if self.toolbar is not None:
+                self.toolbar.update()
+            self.canvas.draw_idle()
+            return
 
         self.figura = figura
 
@@ -76,3 +86,5 @@ class PanelGrafica(ctk.CTkFrame):
         if self.canvas is not None:
             self.canvas.get_tk_widget().destroy()
             self.canvas = None
+
+

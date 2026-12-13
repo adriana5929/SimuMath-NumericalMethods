@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 import sympy as sp
 
 # Variable independiente de las funciones
@@ -69,6 +71,7 @@ def derivar_funcion(funcion, orden=1):
     return sp.diff(funcion, x, orden)
 
 
+@lru_cache(maxsize=64)
 def convertir_funcion_numerica(funcion):
     """
     Convierte una expresión de SymPy en una
@@ -76,3 +79,4 @@ def convertir_funcion_numerica(funcion):
     """
 
     return sp.lambdify(x, funcion, modules="numpy")
+

@@ -22,7 +22,7 @@ def crear_figura(titulo):
 
     figura = Figure(
         figsize=(7, 5),
-        dpi=100,
+        dpi=85,
         layout="tight"
     )
 
@@ -135,7 +135,7 @@ def dibujar_funcion(
     xs = np.linspace(
         minimo,
         maximo,
-        500
+        300
     )
 
     ys = evaluar_curva(funcion, xs)
@@ -714,4 +714,6 @@ def graficar_ajuste_curvas(resultado):
                marker="x", s=55, label="Valores ajustados", zorder=6)
     ax.legend(fontsize=8)
     return figura
+
+
 

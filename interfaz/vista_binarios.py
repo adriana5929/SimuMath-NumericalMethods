@@ -22,7 +22,9 @@ from metodos.binarios import (
 from utilidades.validaciones import validar_entero
 
 
-class VistaBinarios(ctk.CTkScrollableFrame):
+from interfaz.desplazamiento import Desplazable
+
+class VistaBinarios(Desplazable):
 
     def __init__(self, padre):
 

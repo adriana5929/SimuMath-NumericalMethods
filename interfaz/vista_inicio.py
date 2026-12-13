@@ -11,7 +11,9 @@ from interfaz.componentes import (
 )
 
 
-class VistaInicio(ctk.CTkScrollableFrame):
+from interfaz.desplazamiento import Desplazable
+
+class VistaInicio(Desplazable):
 
     def __init__(self, padre, navegar):
 
