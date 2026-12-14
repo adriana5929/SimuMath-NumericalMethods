@@ -20,6 +20,8 @@ from interfaz.componentes_graficos import PanelGrafica
 
 from metodos.taylor import calcular_taylor
 
+from utilidades.funciones import x
+
 from utilidades.graficas import graficar_taylor
 
 from utilidades.validaciones import (
@@ -614,7 +616,10 @@ class VistaTaylor(Desplazable):
 
             valor = self.resultado.get(clave)
 
-            texto = self.formatear(valor)
+            if clave == "cota_error" and valor is None:
+                texto = "No certificada"
+            else:
+                texto = self.formatear(valor)
 
             if clave == "error_porcentual" and valor is not None:
 
@@ -626,10 +631,11 @@ class VistaTaylor(Desplazable):
 
         if cota is None:
 
-            mensaje = (
-                "No fue posible determinar "
-                "automáticamente la cota del error."
+            detalle = self.resultado.get("diagnostico_cota") or (
+                "No se pudo demostrar el máximo de la derivada "
+                "en el intervalo."
             )
+            mensaje = f"Cota no certificada: {detalle}"
 
             color = COLORES["advertencia"]
 
@@ -691,6 +697,9 @@ class VistaTaylor(Desplazable):
 
         M = resultado.get("M")
         cota = resultado.get("cota_error")
+        M_expresion = resultado.get("M_expresion")
+        factorial_cota = resultado.get("factorial_cota")
+        cota_certificada = resultado.get("cota_certificada", False)
 
         texto = (
             "DATOS DEL EJERCICIO\n"
@@ -790,26 +799,59 @@ class VistaTaylor(Desplazable):
             f"Derivada: {derivada_residuo}\n"
             f"Intervalo: [{min(centro, punto)}, "
             f"{max(centro, punto)}]\n"
+            f"Factorial: ({grado + 1})! = {factorial_cota}\n"
+            f"Distancia: |{punto} - ({centro})| = "
+            f"{resultado.get('desplazamiento_cota')}\n"
         )
 
-        if cota is not None and M is not None:
+        if cota_certificada and cota is not None:
 
-            texto += (
-                f"M = {M:.12g}\n\n"
-                f"|R_{grado}(x)| <= "
-                f"{M:.12g} * "
-                f"|{punto} - ({centro})|^{grado + 1}"
-                f" / {grado + 1}!\n\n"
-                f"Cota del error: {cota:.12g}\n"
-            )
+            if resultado.get("caso_centro_cota"):
+                texto += (
+                    "El punto de evaluación coincide con el centro.\n"
+                    "El factor |x-a|^(n+1) es cero; no es necesario "
+                    "calcular M para concluir que el residuo es cero.\n"
+                    f"Sustitución: |R_{grado}(x)| <= M * 0 / "
+                    f"{factorial_cota} = 0\n"
+                    "Cota certificada del error: 0\n"
+                )
+            else:
+                candidatos = resultado.get("candidatos_M") or ()
+                texto += (
+                    f"M = max |f^({grado + 1})(t)| = "
+                    f"{M_expresion}\n"
+                    f"M evaluado: {M:.12g}\n"
+                    "Candidatos revisados (extremos y puntos críticos):\n"
+                )
+                for candidato in candidatos:
+                    valor_candidato = abs(
+                        derivada_residuo.subs(x, candidato)
+                    )
+                    texto += (
+                        f"t = {candidato}: "
+                        f"|f^({grado + 1})(t)| = "
+                        f"{valor_candidato}\n"
+                    )
+                texto += (
+                    f"\nSustitución: |R_{grado}(x)| <= "
+                    f"({M_expresion}) * "
+                    f"|{punto} - ({centro})|^{grado + 1}"
+                    f" / {factorial_cota}\n"
+                    f"Cota del error: {resultado.get('cota_expresion')} "
+                    f"≈ {cota:.12g}\n"
+                )
 
         else:
-
+            estimacion = resultado.get("estimacion_M")
+            if estimacion is not None:
+                texto += (
+                    "M estimado numéricamente (no certificado): "
+                    f"{estimacion:.12g}\n"
+                )
             texto += (
-                "\nNo se pudo determinar una cota "
-                "automática para la derivada.\n"
-                "Esto no invalida por sí solo "
-                "el polinomio calculado.\n"
+                "No se presenta una cota porque no se pudo certificar "
+                "el máximo de la derivada en todo el intervalo.\n"
+                f"Motivo: {resultado.get('diagnostico_cota') or 'No disponible.'}\n"
             )
 
         self.actualizar_textbox(

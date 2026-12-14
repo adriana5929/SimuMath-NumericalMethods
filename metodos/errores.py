@@ -88,7 +88,7 @@ def _elementos_conjunto_finito(conjunto):
     )
 
 
-def _evaluar_simbolico_finito(expresion):
+def evaluar_simbolico_finito(expresion):
     """Evalúa una expresión real y finita para los campos numéricos existentes."""
     valor = sp.N(expresion, 30)
     if valor.is_real is not True or valor.is_finite is not True:
@@ -172,7 +172,7 @@ def calcular_cota_interpolacion(funcion, nodos, punto):
         "orden": orden,
         "intervalo": (float(inicio), float(fin)),
         "intervalo_exacto": intervalo,
-        "producto": _evaluar_simbolico_finito(producto_exacto),
+        "producto": evaluar_simbolico_finito(producto_exacto),
         "producto_expresion": producto_exacto,
         "factorial": factorial,
         "M": None,
@@ -195,88 +195,25 @@ def calcular_cota_interpolacion(funcion, nodos, punto):
         })
         return resultado
 
-    try:
-        dominio = sp.calculus.util.continuous_domain(
-            derivada, x, sp.S.Reals
-        )
-    except Exception as error:
-        resultado["diagnostico"] = (
-            "No se pudo demostrar que la derivada sea continua en "
-            f"{intervalo}: {error}"
-        )
-        return _agregar_estimacion_no_certificada(resultado, inicio, fin)
-
-    try:
-        derivada_continua = intervalo.is_subset(dominio) is True
-    except Exception as error:
-        resultado["diagnostico"] = (
-            f"No se pudo verificar continuidad en {intervalo}: {error}"
-        )
-        return _agregar_estimacion_no_certificada(resultado, inicio, fin)
-
-    if not derivada_continua:
-        resultado["diagnostico"] = (
-            "La derivada de orden "
-            f"{orden} no está demostrada como continua en "
-            f"el intervalo cerrado {intervalo}."
-        )
-        return _agregar_estimacion_no_certificada(resultado, inicio, fin)
-
-    derivada_critica = sp.simplify(sp.diff(derivada, x))
-    candidatos = [inicio, fin]
-
-    try:
-        if derivada_critica.is_zero is not True:
-            dominio_critica = sp.calculus.util.continuous_domain(
-                derivada_critica, x, sp.S.Reals
-            )
-            try:
-                critica_continua = (
-                    intervalo.is_subset(dominio_critica) is True
-                )
-            except Exception as error:
-                raise ValueError(
-                    "No se pudo verificar continuidad de la derivada "
-                    f"crítica: {error}"
-                ) from error
-            if not critica_continua:
-                raise ValueError(
-                    "No se pudo demostrar que la derivada de "
-                    "f^(n+1) exista y sea continua en todo el intervalo."
-                )
-            conjunto_critico = sp.solveset(
-                derivada_critica, x, domain=intervalo
-            )
-            candidatos.extend(
-                _elementos_conjunto_finito(conjunto_critico)
-            )
-
-        magnitudes = [
-            sp.simplify(sp.Abs(derivada.subs(x, candidato)))
-            for candidato in candidatos
-        ]
-        # Max sobre una lista finita de valores exactos es una expresión
-        # simbólica exacta, aunque SymPy no la reduzca a un único término.
-        M_expresion = sp.simplify(sp.Max(*magnitudes))
-        cota_expresion = sp.simplify(
-            M_expresion * producto_exacto / factorial
-        )
-        M = _evaluar_simbolico_finito(M_expresion)
-        cota = _evaluar_simbolico_finito(cota_expresion)
-        resultado.update({
-            "M": M,
-            "M_expresion": M_expresion,
-            "cota_error": cota,
-            "cota_expresion": cota_expresion,
-            "certificada": True,
-        })
+    maximo = calcular_maximo_absoluto_derivada(derivada, intervalo)
+    resultado.update({
+        "M": maximo["M"],
+        "M_expresion": maximo["M_expresion"],
+        "estimacion_M": maximo["estimacion_M"],
+        "certificada": maximo["certificada"],
+        "diagnostico": maximo["diagnostico"],
+    })
+    if not maximo["certificada"]:
         return resultado
-    except Exception as error:
-        resultado["diagnostico"] = (
-            "SymPy no pudo certificar el máximo de la derivada "
-            f"en {intervalo}: {error}"
-        )
-        return _agregar_estimacion_no_certificada(resultado, inicio, fin)
+
+    cota_expresion = sp.simplify(
+        maximo["M_expresion"] * producto_exacto / factorial
+    )
+    resultado.update({
+        "cota_error": evaluar_simbolico_finito(cota_expresion),
+        "cota_expresion": cota_expresion,
+    })
+    return resultado
 
 
 def _agregar_estimacion_no_certificada(resultado, inicio, fin):
@@ -291,5 +228,86 @@ def _agregar_estimacion_no_certificada(resultado, inicio, fin):
             f" La estimación numérica de respaldo también falló: {error}"
         )
     return resultado
+
+
+def calcular_maximo_absoluto_derivada(derivada, intervalo):
+    """Determina max |derivada| con candidatos simbólicos completos.
+
+    Si SymPy no puede probar continuidad o enumerar los puntos críticos,
+    devuelve una búsqueda numérica únicamente como estimación orientativa.
+    """
+    resultado = {
+        "derivada": derivada,
+        "intervalo_exacto": intervalo,
+        "M": None,
+        "M_expresion": None,
+        "estimacion_M": None,
+        "candidatos_M": None,
+        "certificada": False,
+        "diagnostico": None,
+    }
+
+    try:
+        dominio = sp.calculus.util.continuous_domain(
+            derivada, x, sp.S.Reals
+        )
+        try:
+            derivada_continua = intervalo.is_subset(dominio) is True
+        except Exception as error:
+            raise ValueError(
+                f"No se pudo verificar continuidad: {error}"
+            ) from error
+        if not derivada_continua:
+            raise ValueError(
+                f"La derivada no está demostrada como continua en {intervalo}."
+            )
+
+        derivada_critica = sp.simplify(sp.diff(derivada, x))
+        candidatos = [intervalo.start, intervalo.end]
+        if derivada_critica.is_zero is not True:
+            dominio_critica = sp.calculus.util.continuous_domain(
+                derivada_critica, x, sp.S.Reals
+            )
+            try:
+                critica_continua = (
+                    intervalo.is_subset(dominio_critica) is True
+                )
+            except Exception as error:
+                raise ValueError(
+                    f"No se pudo verificar continuidad de la derivada "
+                    f"crítica: {error}"
+                ) from error
+            if not critica_continua:
+                raise ValueError(
+                    "No se pudo demostrar que la derivada crítica exista "
+                    "y sea continua en todo el intervalo."
+                )
+            conjunto_critico = sp.solveset(
+                derivada_critica, x, domain=intervalo
+            )
+            candidatos.extend(
+                _elementos_conjunto_finito(conjunto_critico)
+            )
+
+        magnitudes = [
+            sp.simplify(sp.Abs(derivada.subs(x, candidato)))
+            for candidato in candidatos
+        ]
+        M_expresion = sp.simplify(sp.Max(*magnitudes))
+        M = evaluar_simbolico_finito(M_expresion)
+        resultado.update({
+            "M": M,
+            "M_expresion": M_expresion,
+            "candidatos_M": tuple(candidatos),
+            "certificada": True,
+        })
+        return resultado
+    except Exception as error:
+        resultado["diagnostico"] = (
+            f"No se pudo certificar max |f(t)| en {intervalo}: {error}"
+        )
+        return _agregar_estimacion_no_certificada(
+            resultado, intervalo.start, intervalo.end
+        )
 
 
