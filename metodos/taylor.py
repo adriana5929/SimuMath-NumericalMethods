@@ -11,7 +11,11 @@ from utilidades.validaciones import (
     validar_entero
 )
 
-from metodos.errores import calcular_errores
+from metodos.errores import (
+    calcular_errores,
+    calcular_maximo_absoluto_derivada,
+    evaluar_simbolico_finito,
+)
 
 
 def calcular_cota_error(funcion, centro, punto, grado):
@@ -21,69 +25,64 @@ def calcular_cota_error(funcion, centro, punto, grado):
     """
 
     orden = grado + 1
+    derivada = sp.simplify(sp.diff(funcion, x, orden))
+    centro_exacto = sp.Rational(str(centro))
+    punto_exacto = sp.Rational(str(punto))
+    inicio = min(centro_exacto, punto_exacto)
+    fin = max(centro_exacto, punto_exacto)
+    intervalo = sp.Interval(inicio, fin)
+    factorial = sp.factorial(orden)
+    desplazamiento = sp.Abs(punto_exacto - centro_exacto)
 
-    derivada = sp.diff(funcion, x, orden)
+    resultado = {
+        "derivada": derivada,
+        "orden": orden,
+        "intervalo": (float(inicio), float(fin)),
+        "intervalo_exacto": intervalo,
+        "factorial": factorial,
+        "desplazamiento": float(desplazamiento),
+        "desplazamiento_exacto": desplazamiento,
+        "M": None,
+        "M_expresion": None,
+        "cota_error": None,
+        "cota_expresion": None,
+        "estimacion_M": None,
+        "candidatos_M": None,
+        "certificada": False,
+        "caso_centro": desplazamiento == 0,
+        "diagnostico": None,
+    }
 
-    if centro == punto:
+    if resultado["caso_centro"]:
+        resultado.update({
+            "cota_error": 0.0,
+            "cota_expresion": sp.Integer(0),
+            "certificada": True,
+        })
+        return resultado
 
-        return {
-            "derivada": derivada,
-            "M": None,
-            "cota_error": 0.0
-        }
-
-    intervalo = sp.Interval(
-        min(centro, punto),
-        max(centro, punto)
+    maximo = calcular_maximo_absoluto_derivada(
+        derivada, intervalo
     )
+    resultado.update({
+        "M": maximo["M"],
+        "M_expresion": maximo["M_expresion"],
+        "estimacion_M": maximo["estimacion_M"],
+        "candidatos_M": maximo["candidatos_M"],
+        "certificada": maximo["certificada"],
+        "diagnostico": maximo["diagnostico"],
+    })
+    if not maximo["certificada"]:
+        return resultado
 
-    try:
-
-        # Verificar continuidad de la derivada
-        dominio = sp.calculus.util.continuous_domain(
-            derivada, x, sp.S.Reals
-        )
-
-        if intervalo.is_subset(dominio) is not True:
-            return {
-                "derivada": derivada,
-                "M": None,
-                "cota_error": None
-            }
-
-        # Máximo del valor absoluto de la derivada
-        maximo = sp.maximum(
-            sp.Abs(derivada),
-            x,
-            intervalo
-        )
-
-        if (
-            maximo.is_real is not True
-            or maximo.is_finite is not True
-        ):
-            raise ValueError("Máximo no determinado.")
-
-        M = float(maximo)
-
-        cota = (
-            M * abs(punto - centro) ** orden
-            / int(sp.factorial(orden))
-        )
-
-        return {
-            "derivada": derivada,
-            "M": M,
-            "cota_error": cota
-        }
-
-    except Exception:
-
-        return {
-            "derivada": derivada,
-            "M": None,
-            "cota_error": None
-        }
+    cota_expresion = sp.simplify(
+        maximo["M_expresion"] * desplazamiento ** orden / factorial
+    )
+    resultado.update({
+        "cota_error": evaluar_simbolico_finito(cota_expresion),
+        "cota_expresion": cota_expresion,
+    })
+    return resultado
 
 
 def calcular_taylor(funcion_texto, centro, grado, punto):
@@ -179,7 +178,19 @@ def calcular_taylor(funcion_texto, centro, grado, punto):
         "error_relativo": errores["error_relativo"],
         "error_porcentual": errores["error_porcentual"],
         "derivada_residuo": residuo["derivada"],
+        "intervalo_cota": residuo["intervalo"],
+        "intervalo_cota_exacto": residuo["intervalo_exacto"],
+        "factorial_cota": residuo["factorial"],
+        "desplazamiento_cota": residuo["desplazamiento"],
+        "desplazamiento_cota_exacto": residuo["desplazamiento_exacto"],
         "M": residuo["M"],
+        "M_expresion": residuo["M_expresion"],
         "cota_error": residuo["cota_error"],
+        "cota_expresion": residuo["cota_expresion"],
+        "estimacion_M": residuo["estimacion_M"],
+        "cota_certificada": residuo["certificada"],
+        "candidatos_M": residuo["candidatos_M"],
+        "caso_centro_cota": residuo["caso_centro"],
+        "diagnostico_cota": residuo["diagnostico"],
         "pasos": pasos
     }

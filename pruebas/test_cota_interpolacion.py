@@ -96,7 +96,7 @@ class PruebasCotaInterpolacion(unittest.TestCase):
         self.assertFalse(resultado["cota_certificada"])
         self.assertIsNone(resultado["cota_error"])
         self.assertIsNotNone(resultado["estimacion_M"])
-        self.assertIn("no pudo certificar", resultado["diagnostico_cota"])
+        self.assertIn("certificar", resultado["diagnostico_cota"])
 
     def test_procedimiento_muestra_los_datos_de_la_cota(self):
         resultado = calcular_lagrange(

@@ -495,8 +495,8 @@ class VistaInterpolacion(Desplazable):
 
             mensaje = (
                 "Ingresa manualmente los valores xᵢ "
-                "y yᵢ. Sin la función original no es "
-                "posible calcular el error verdadero."
+                "y yᵢ. Sin f(x), se muestra el interpolante, "
+                "pero no aplica el error verdadero ni la cota."
             )
 
         self.etiqueta_modo.configure(
@@ -967,20 +967,54 @@ class VistaInterpolacion(Desplazable):
 
         grado = resultado["grado"]
 
-        texto = (
-            f"Método: {resultado['metodo']}\n"
-            f"Grado máximo: {grado}\n\n"
-            f"P_{grado}(x) = "
-            f"{resultado['polinomio']}\n\n"
-            "Forma expandida:\n"
-            f"P_{grado}(x) = "
-            f"{resultado['polinomio_expandido']}"
-        )
+        if resultado["metodo"] == "Diferencias divididas de Newton":
+            forma = self.forma_newton(resultado)
+            texto = (
+                f"Método: {resultado['metodo']}\n"
+                f"Grado: {grado}\n\n"
+                "Forma de Newton (por coeficientes y nodos):\n"
+                f"P_{grado}(x) = {forma}\n\n"
+                "Forma expandida:\n"
+                f"P_{grado}(x) = {resultado['polinomio_expandido']}"
+            )
+        else:
+            texto = (
+                f"Método: {resultado['metodo']}\n"
+                f"Grado máximo: {grado}\n\n"
+                f"P_{grado}(x) = "
+                f"{resultado['polinomio']}\n\n"
+                "Forma expandida:\n"
+                f"P_{grado}(x) = "
+                f"{resultado['polinomio_expandido']}"
+            )
 
         self.actualizar_textbox(
             self.texto_polinomio,
             texto
         )
+
+
+    def forma_newton(self, resultado):
+        """Presenta los términos en la base de Newton sin expandirlos."""
+        partes = []
+        nodos = resultado["nodos"]
+
+        for orden, coeficiente in enumerate(resultado["coeficientes"]):
+            magnitud = self.formatear(abs(coeficiente))
+            if orden == 0:
+                partes.append(
+                    ("-" if coeficiente < 0 else "") + magnitud
+                )
+                continue
+
+            base = "".join(
+                f"(x - ({self.formatear(nodo)}))"
+                for nodo in nodos[:orden]
+            )
+            signo = " - " if coeficiente < 0 else " + "
+            partes.append(f"{signo}{magnitud}*{base}")
+
+        return "".join(partes)
 
 
     def mostrar_resultados(self):
@@ -993,12 +1027,16 @@ class VistaInterpolacion(Desplazable):
 
             valor = resultado.get(clave)
 
-            if clave == "cota_error" and valor is None:
-                texto = (
-                    "Sin función"
-                    if resultado.get("funcion") is None
-                    else "No certificada"
-                )
+            if resultado.get("funcion") is None and clave in (
+                "valor_exacto",
+                "error_absoluto",
+                "error_relativo",
+                "error_porcentual",
+                "cota_error",
+            ):
+                texto = "No aplica"
+            elif clave == "cota_error" and valor is None:
+                texto = "No certificada"
             else:
                 texto = self.formatear(valor)
 
@@ -1022,8 +1060,8 @@ class VistaInterpolacion(Desplazable):
 
         if resultado["funcion"] is None:
             mensajes.append(
-                "Con datos tabulados no se conoce la función original, "
-                "por lo que no se puede calcular ni certificar la cota."
+                "Interpolante calculado. Para obtener el error verdadero "
+                "y certificar la cota debes ingresar f(x)."
             )
             color = COLORES["advertencia"]
         elif resultado.get("cota_error") is None:
@@ -1227,23 +1265,33 @@ class VistaInterpolacion(Desplazable):
         texto = (
             "\n1. FÓRMULA DE DIFERENCIAS DIVIDIDAS\n"
             "----------------------------------------\n"
-            "f[x_i, x_j] = "
-            "(f[x_j] - f[x_i])/(x_j - x_i)\n\n"
+            "f[x_i,...,x_{i+j}] = "
+            "(f[x_{i+1},...,x_{i+j}] - "
+            "f[x_i,...,x_{i+j-1}])/(x_{i+j} - x_i)\n\n"
             "2. CONSTRUCCIÓN DE LA TABLA\n"
             "----------------------------------------\n"
         )
 
         for paso in resultado["pasos"]:
-
+            fila = paso["fila"]
+            orden = paso["orden"]
+            if orden == 1:
+                numerador_formula = (
+                    f"f[x_{fila + 1}] - f[x_{fila}]"
+                )
+            else:
+                numerador_formula = (
+                    f"f[x_{fila + 1},...,x_{fila + orden}] - "
+                    f"f[x_{fila},...,x_{fila + orden - 1}]"
+                )
+            indice_final = fila + orden
             texto += (
-                f"Orden: {paso['orden']}\n"
-                f"Fila: {paso['fila']}\n"
-                f"Numerador: "
-                f"{self.formatear(paso['numerador'])}\n"
-                f"Denominador: "
-                f"{self.formatear(paso['denominador'])}\n"
-                f"Diferencia dividida: "
-                f"{self.formatear(paso['resultado'])}\n\n"
+                f"f[x_{fila},...,x_{indice_final}] = "
+                f"({numerador_formula}) / "
+                f"(x_{indice_final} - x_{fila})\n"
+                f"= ({self.formatear(paso['numerador'])}) / "
+                f"({self.formatear(paso['denominador'])})"
+                f" = {self.formatear(paso['resultado'])}\n\n"
             )
 
         texto += (
