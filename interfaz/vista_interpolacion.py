@@ -993,7 +993,14 @@ class VistaInterpolacion(Desplazable):
 
             valor = resultado.get(clave)
 
-            texto = "" if clave == "cota_error" and valor is None else self.formatear(valor)
+            if clave == "cota_error" and valor is None:
+                texto = (
+                    "Sin función"
+                    if resultado.get("funcion") is None
+                    else "No certificada"
+                )
+            else:
+                texto = self.formatear(valor)
 
             if clave == "error_porcentual":
 
@@ -1003,37 +1010,33 @@ class VistaInterpolacion(Desplazable):
 
             etiqueta.configure(text=texto)
 
+        mensajes = []
+        color = COLORES["exito"]
+
         if resultado.get("extrapolacion"):
-
-            mensaje = (
-                "Advertencia: el punto está fuera "
-                "del intervalo de los nodos. "
-                "Se está realizando extrapolación."
+            mensajes.append(
+                "Advertencia: el punto está fuera del intervalo de los nodos; "
+                "se está realizando extrapolación."
             )
-
             color = COLORES["advertencia"]
 
-        elif resultado["funcion"] is None:
-
-            mensaje = (
-                "Interpolación realizada con datos "
-                "tabulados. No se conoce el error "
-                "verdadero."
+        if resultado["funcion"] is None:
+            mensajes.append(
+                "Con datos tabulados no se conoce la función original, "
+                "por lo que no se puede calcular ni certificar la cota."
             )
-
-            color = COLORES["acento"]
-
+            color = COLORES["advertencia"]
         elif resultado.get("cota_error") is None:
-            mensaje = ""
-            color = COLORES["texto_secundario"]
-
-        else:
-
-            mensaje = (
-                "Interpolación realizada correctamente."
+            detalle = resultado.get("diagnostico_cota") or (
+                "No se pudo demostrar un máximo para la derivada "
+                "en el intervalo requerido."
             )
+            mensajes.append(f"Cota no certificada: {detalle}")
+            color = COLORES["advertencia"]
+        else:
+            mensajes.append("Interpolación realizada correctamente.")
 
-            color = COLORES["exito"]
+        mensaje = " ".join(mensajes)
 
         self.etiqueta_estado.configure(
             text=mensaje,
@@ -1287,6 +1290,8 @@ class VistaInterpolacion(Desplazable):
                 "Por tanto, no se puede calcular el "
                 "error verdadero ni la cota del error "
                 "a partir de su derivada.\n"
+                "Cota del error: no disponible para datos "
+                "tabulados sin función conocida.\n"
             )
 
         exacto = resultado["valor_exacto"]
@@ -1328,44 +1333,74 @@ class VistaInterpolacion(Desplazable):
                 "es cero.\n\n"
             )
 
+        orden = resultado["grado"] + 1
+        intervalo = resultado.get("intervalo_cota")
+        M = resultado.get("M")
+        cota = resultado.get("cota_error")
+        producto = resultado.get("producto_diferencias")
+        factorial = resultado.get("factorial_cota")
+        factores = " * ".join(
+            f"|{resultado['punto']} - ({nodo})|"
+            for nodo in resultado["nodos"]
+        )
+
         texto += (
             "COTA DEL ERROR DE INTERPOLACIÓN\n"
             "----------------------------------------\n"
             "|R_n(x)| <= M/(n+1)! * "
-            "PRODUCTO |x-x_i|\n\n"
-            f"Orden de la derivada: "
-            f"{resultado['grado'] + 1}\n"
-            f"Derivada: "
+            "PRODUCTO |x-x_i|\n"
+            f"Orden de la derivada: {orden}\n"
+            f"Derivada de orden {orden}: "
             f"{resultado.get('derivada_residuo')}\n"
         )
 
-        M = resultado.get("M")
-        cota = resultado.get("cota_error")
-
-        if M is not None and cota is not None:
-
-            punto = resultado["punto"]
-            nodos = resultado["nodos"]
-
-            producto = 1
-
-            factores = []
-
-            for nodo in nodos:
-
-                producto *= abs(punto - nodo)
-
-                factores.append(
-                    f"|{punto} - ({nodo})|"
-                )
-
+        if intervalo is not None:
             texto += (
-                f"M = {self.formatear(M)}\n"
-                f"Producto: {' * '.join(factores)}\n"
-                f"Producto evaluado: "
-                f"{self.formatear(producto)}\n"
-                f"Cota del error: "
-                f"{self.formatear(cota)}\n"
+                f"Intervalo cerrado usado para nodos y punto: "
+                f"[{self.formatear(intervalo[0])}, "
+                f"{self.formatear(intervalo[1])}]\n"
+            )
+
+        texto += (
+            f"Factorial: ({orden})! = {factorial}\n"
+            f"Producto de diferencias: {factores}\n"
+            f"Producto evaluado: {self.formatear(producto)}\n"
+        )
+
+        if resultado.get("cota_certificada") and cota is not None:
+            if resultado.get("caso_nodo_cota"):
+                texto += (
+                    "El punto coincide con un nodo; el producto es cero "
+                    "y el polinomio interpola exactamente ese valor.\n"
+                    "No se necesita calcular M para concluir que el error "
+                    "en este punto es cero.\n"
+                    "Sustitución: |R_n(x)| <= M/"
+                    f"{factorial} * 0 = 0\n"
+                    "Cota certificada del error: 0\n"
+                )
+            else:
+                texto += (
+                    f"M = max |f^({orden})(t)| = "
+                    f"{resultado.get('M_expresion')}\n"
+                    f"M evaluado: {self.formatear(M)}\n"
+                    "Sustitución: |R_n(x)| <= "
+                    f"({resultado.get('M_expresion')})/{factorial} * "
+                    f"({resultado.get('producto_diferencias_expresion')})\n"
+                    f"Cota del error: {resultado.get('cota_expresion')} "
+                    f"≈ {self.formatear(cota)}\n"
+                )
+        else:
+            estimacion = resultado.get("estimacion_M")
+            if estimacion is not None:
+                texto += (
+                    "Máximo explorado numéricamente (solo estimación, "
+                    "no certificado): "
+                    f"{self.formatear(estimacion)}\n"
+                )
+            texto += (
+                "No se muestra una cota numérica porque no fue posible "
+                "certificar M en todo el intervalo.\n"
+                f"Motivo: {resultado.get('diagnostico_cota') or 'No hay una función original disponible.'}\n"
             )
 
         return texto

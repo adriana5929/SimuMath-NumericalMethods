@@ -1,6 +1,7 @@
 from utilidades.validaciones import validar_numero
 import math
 
+import numpy as np
 import sympy as sp
 from utilidades.funciones import x
 
@@ -71,77 +72,224 @@ def calcular_errores(valor_exacto, valor_aproximado):
         )
     }
 
+def _elementos_conjunto_finito(conjunto):
+    """Extrae raíces de un conjunto SymPy solo si la enumeración es completa."""
+    if conjunto == sp.S.EmptySet:
+        return []
+    if isinstance(conjunto, sp.FiniteSet):
+        return list(conjunto)
+    if isinstance(conjunto, sp.Union):
+        elementos = []
+        for parte in conjunto.args:
+            elementos.extend(_elementos_conjunto_finito(parte))
+        return elementos
+    raise ValueError(
+        "SymPy no pudo enumerar todos los puntos críticos del intervalo."
+    )
+
+
+def _evaluar_simbolico_finito(expresion):
+    """Evalúa una expresión real y finita para los campos numéricos existentes."""
+    valor = sp.N(expresion, 30)
+    if valor.is_real is not True or valor.is_finite is not True:
+        raise ValueError("La expresión produjo un valor no real o no finito.")
+    resultado = float(valor)
+    if not math.isfinite(resultado):
+        raise ValueError("La evaluación excede el rango numérico finito.")
+    return resultado
+
+
+def _estimar_maximo_derivada(derivada, inicio, fin):
+    """Busca máximos locales numéricos; el resultado es exploratorio, no una cota."""
+    funcion = sp.lambdify(x, sp.Abs(derivada), modules="numpy")
+    puntos = np.linspace(float(inicio), float(fin), 2049)
+
+    with np.errstate(all="ignore"):
+        valores = np.asarray(funcion(puntos), dtype=float)
+    if valores.ndim == 0:
+        valores = np.full_like(puntos, float(valores))
+    valores = np.broadcast_to(valores, puntos.shape)
+    validos = np.isfinite(valores)
+    if not np.any(validos):
+        return None
+
+    mejor = float(np.max(valores[validos]))
+    indices = [
+        i for i in range(1, len(puntos) - 1)
+        if validos[i - 1] and validos[i] and validos[i + 1]
+        and valores[i] >= valores[i - 1]
+        and valores[i] >= valores[i + 1]
+    ]
+
+    # Refina cada pico muestreado con búsqueda áurea en su vecindad.
+    razon = (math.sqrt(5) - 1) / 2
+    for indice in indices:
+        izquierda, derecha = puntos[indice - 1], puntos[indice + 1]
+        c = derecha - razon * (derecha - izquierda)
+        d = izquierda + razon * (derecha - izquierda)
+        fc = fd = float(valores[indice])
+        for _ in range(80):
+            try:
+                fc = float(funcion(c))
+                fd = float(funcion(d))
+            except (TypeError, ValueError, OverflowError):
+                break
+            if not math.isfinite(fc) or not math.isfinite(fd):
+                break
+            if fc < fd:
+                izquierda, c = c, d
+                d = izquierda + razon * (derecha - izquierda)
+            else:
+                derecha, d = d, c
+                c = derecha - razon * (derecha - izquierda)
+        mejor = max(mejor, fc, fd)
+
+    return mejor
+
+
 def calcular_cota_interpolacion(funcion, nodos, punto):
-    """Calcula la cota del residuo de interpolación en un punto."""
+    """Calcula una cota certificada o informa por qué no pudo certificarse.
+
+    Para la cota se enumeran exactamente los puntos críticos de
+    f^(n+1) en el intervalo cerrado. La búsqueda numérica de respaldo solo
+    genera una estimación orientativa y nunca se etiqueta como cota.
+    """
     orden = len(nodos)
-    derivada = sp.diff(funcion, x, orden)
+    derivada = sp.simplify(sp.diff(funcion, x, orden))
     extremos = [min(min(nodos), punto), max(max(nodos), punto)]
-    intervalo = sp.Interval(*(sp.Rational(str(v)) for v in extremos))
+    inicio, fin = (sp.Rational(str(v)) for v in extremos)
+    intervalo = sp.Interval(inicio, fin)
+    nodos_exactos = [sp.Rational(str(v)) for v in nodos]
+    punto_exacto = sp.Rational(str(punto))
+    producto_exacto = sp.prod(
+        (sp.Abs(punto_exacto - nodo) for nodo in nodos_exactos),
+        start=sp.Integer(1)
+    )
+    factorial = sp.factorial(orden)
+
+    resultado = {
+        "derivada": derivada,
+        "orden": orden,
+        "intervalo": (float(inicio), float(fin)),
+        "intervalo_exacto": intervalo,
+        "producto": _evaluar_simbolico_finito(producto_exacto),
+        "producto_expresion": producto_exacto,
+        "factorial": factorial,
+        "M": None,
+        "M_expresion": None,
+        "cota_error": None,
+        "cota_expresion": None,
+        "estimacion_M": None,
+        "certificada": False,
+        "caso_nodo": producto_exacto == 0,
+        "diagnostico": None,
+    }
+
+    # En un nodo el interpolante coincide exactamente con f, incluso si
+    # determinar el máximo de la derivada no es necesario.
+    if resultado["caso_nodo"]:
+        resultado.update({
+            "cota_error": 0.0,
+            "cota_expresion": sp.Integer(0),
+            "certificada": True,
+        })
+        return resultado
 
     try:
-        dominio = sp.calculus.util.continuous_domain(derivada, x, sp.S.Reals)
-        if intervalo.is_subset(dominio) is not True:
-            raise ValueError("La derivada no es continua en el intervalo de nodos y evaluación.")
+        dominio = sp.calculus.util.continuous_domain(
+            derivada, x, sp.S.Reals
+        )
     except Exception as error:
-        return {"derivada": derivada, "orden": orden, "M": None,
-                "cota_error": None, "diagnostico": str(error)}
+        resultado["diagnostico"] = (
+            "No se pudo demostrar que la derivada sea continua en "
+            f"{intervalo}: {error}"
+        )
+        return _agregar_estimacion_no_certificada(resultado, inicio, fin)
 
     try:
-        # M = max |f^(n+1)(x)| en el intervalo que contiene nodos y punto.
-        maximo = sp.N(sp.calculus.util.maximum(sp.Abs(derivada), x, intervalo))
-        if maximo.is_real is not True or maximo.is_finite is not True:
-            raise ValueError("SymPy no encontró un máximo real y finito.")
-        M = float(maximo)
-    except Exception as error_maximo:
-        # Respaldo exacto: evaluar extremos y puntos donde la derivada
-        # de f^(n+1) se anula.
-        try:
-            candidatos = list(intervalo.args)
-            siguiente = sp.diff(derivada, x)
-            if siguiente != 0:
-                trigonometria = list(siguiente.atoms(sp.sin, sp.cos))
-                puntos_trig = None
-                if len(trigonometria) == 1:
-                    trig = trigonometria[0]
-                    factor = sp.simplify(siguiente / trig)
-                    argumento = trig.args[0]
-                    puntos_trig = []
-                    pendiente = sp.diff(argumento, x)
-                    if (not pendiente.has(x) and pendiente.is_real is True and pendiente != 0
-                            and not factor.has(x) and factor.is_finite is True):
-                        intercepto = argumento.subs(x, 0)
-                        base = 0 if trig.func == sp.sin else sp.pi / 2
-                        u0 = float(pendiente * intervalo.start + intercepto)
-                        u1 = float(pendiente * intervalo.end + intercepto)
-                        minimo_u, maximo_u = min(u0, u1), max(u0, u1)
-                        k0 = math.floor((minimo_u - float(base)) / math.pi) - 1
-                        k1 = math.ceil((maximo_u - float(base)) / math.pi) + 1
-                        puntos_trig = []
-                        for k in range(k0, k1 + 1):
-                            raiz = sp.N((base + k * sp.pi - intercepto) / pendiente)
-                            if float(intervalo.start) <= float(raiz) <= float(intervalo.end):
-                                puntos_trig.append(raiz)
-                if puntos_trig is not None:
-                    candidatos.extend(puntos_trig)
-                else:
-                    criticos = sp.solveset(siguiente, x, domain=intervalo)
-                    if criticos is sp.EmptySet or isinstance(criticos, sp.FiniteSet):
-                        candidatos.extend(list(criticos))
-                    else:
-                        raise ValueError(f"Conjunto crítico no resuelto: {criticos}")
-            valores = [sp.N(sp.Abs(derivada.subs(x, c))) for c in candidatos]
-            maximo = max(valores, key=float)
-            M = float(maximo)
-        except Exception as error_respaldo:
-            detalle = f"Máximo: {error_maximo}. Respaldo: {error_respaldo}"
-            return {"derivada": derivada, "orden": orden, "M": None,
-                    "cota_error": None, "diagnostico": detalle}
+        derivada_continua = intervalo.is_subset(dominio) is True
+    except Exception as error:
+        resultado["diagnostico"] = (
+            f"No se pudo verificar continuidad en {intervalo}: {error}"
+        )
+        return _agregar_estimacion_no_certificada(resultado, inicio, fin)
 
-    producto = 1.0
-    for xi in nodos:
-        producto *= abs(punto - xi)
-    cota = M * producto / float(sp.factorial(orden))
-    return {"derivada": derivada, "orden": orden, "M": M,
-            "cota_error": cota, "diagnostico": None}
+    if not derivada_continua:
+        resultado["diagnostico"] = (
+            "La derivada de orden "
+            f"{orden} no está demostrada como continua en "
+            f"el intervalo cerrado {intervalo}."
+        )
+        return _agregar_estimacion_no_certificada(resultado, inicio, fin)
+
+    derivada_critica = sp.simplify(sp.diff(derivada, x))
+    candidatos = [inicio, fin]
+
+    try:
+        if derivada_critica.is_zero is not True:
+            dominio_critica = sp.calculus.util.continuous_domain(
+                derivada_critica, x, sp.S.Reals
+            )
+            try:
+                critica_continua = (
+                    intervalo.is_subset(dominio_critica) is True
+                )
+            except Exception as error:
+                raise ValueError(
+                    "No se pudo verificar continuidad de la derivada "
+                    f"crítica: {error}"
+                ) from error
+            if not critica_continua:
+                raise ValueError(
+                    "No se pudo demostrar que la derivada de "
+                    "f^(n+1) exista y sea continua en todo el intervalo."
+                )
+            conjunto_critico = sp.solveset(
+                derivada_critica, x, domain=intervalo
+            )
+            candidatos.extend(
+                _elementos_conjunto_finito(conjunto_critico)
+            )
+
+        magnitudes = [
+            sp.simplify(sp.Abs(derivada.subs(x, candidato)))
+            for candidato in candidatos
+        ]
+        # Max sobre una lista finita de valores exactos es una expresión
+        # simbólica exacta, aunque SymPy no la reduzca a un único término.
+        M_expresion = sp.simplify(sp.Max(*magnitudes))
+        cota_expresion = sp.simplify(
+            M_expresion * producto_exacto / factorial
+        )
+        M = _evaluar_simbolico_finito(M_expresion)
+        cota = _evaluar_simbolico_finito(cota_expresion)
+        resultado.update({
+            "M": M,
+            "M_expresion": M_expresion,
+            "cota_error": cota,
+            "cota_expresion": cota_expresion,
+            "certificada": True,
+        })
+        return resultado
+    except Exception as error:
+        resultado["diagnostico"] = (
+            "SymPy no pudo certificar el máximo de la derivada "
+            f"en {intervalo}: {error}"
+        )
+        return _agregar_estimacion_no_certificada(resultado, inicio, fin)
+
+
+def _agregar_estimacion_no_certificada(resultado, inicio, fin):
+    """Añade una estimación de M sin convertirla en una cota de error."""
+    try:
+        resultado["estimacion_M"] = _estimar_maximo_derivada(
+            resultado["derivada"], inicio, fin
+        )
+    except Exception as error:
+        resultado["estimacion_M"] = None
+        resultado["diagnostico"] += (
+            f" La estimación numérica de respaldo también falló: {error}"
+        )
+    return resultado
 
 
