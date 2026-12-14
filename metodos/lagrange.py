@@ -114,8 +114,19 @@ def calcular_lagrange(
     residuo = {
         "derivada": None,
         "orden": len(nodos),
+        "intervalo": None,
+        "intervalo_exacto": None,
+        "producto": None,
+        "producto_expresion": None,
+        "factorial": None,
         "M": None,
-        "cota_error": None
+        "M_expresion": None,
+        "cota_error": None,
+        "cota_expresion": None,
+        "estimacion_M": None,
+        "certificada": False,
+        "caso_nodo": False,
+        "diagnostico": None,
     }
 
     # Calcular errores si conocemos la función
@@ -154,8 +165,18 @@ def calcular_lagrange(
         "error_relativo": errores["error_relativo"],
         "error_porcentual": errores["error_porcentual"],
         "derivada_residuo": residuo["derivada"],
+        "intervalo_cota": residuo.get("intervalo"),
+        "intervalo_cota_exacto": residuo.get("intervalo_exacto"),
+        "producto_diferencias": residuo.get("producto"),
+        "producto_diferencias_expresion": residuo.get("producto_expresion"),
+        "factorial_cota": residuo.get("factorial"),
         "M": residuo["M"],
+        "M_expresion": residuo.get("M_expresion"),
         "cota_error": residuo["cota_error"],
+        "cota_expresion": residuo.get("cota_expresion"),
+        "estimacion_M": residuo.get("estimacion_M"),
+        "cota_certificada": residuo.get("certificada", False),
+        "caso_nodo_cota": residuo.get("caso_nodo", False),
         "diagnostico_cota": residuo.get("diagnostico"),
         "extrapolacion": not min(nodos) <= punto <= max(nodos),
         "pasos": pasos
