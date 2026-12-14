@@ -65,12 +65,12 @@ class PruebasCotaTaylor(unittest.TestCase):
         texto = texto_guardado["texto"]
         for contenido in (
             "Derivada: exp(x)",
-            "Intervalo: [0.0, 0.5]",
+            "Intervalo para t: [0.0, 0.5]",
             "Factorial: (4)! = 24",
             "M = max",
-            "Candidatos revisados",
+            "Extremos/críticos",
             "Sustitución:",
-            "Cota del error:",
+            "Cota certificada:",
         ):
             with self.subTest(contenido=contenido):
                 self.assertIn(contenido, texto)

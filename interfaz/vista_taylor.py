@@ -792,65 +792,53 @@ class VistaTaylor(Desplazable):
             texto += "Error porcentual indefinido.\n\n"
 
         texto += (
-            "8. COTA DEL RESIDUO DE LAGRANGE\n"
+            "8. COTA DEL ERROR\n"
             "----------------------------------------\n"
-            "|R_n(x)| <= M*|x-a|^(n+1)/(n+1)!\n\n"
-            f"Orden de la derivada: {grado + 1}\n"
-            f"Derivada: {derivada_residuo}\n"
-            f"Intervalo: [{min(centro, punto)}, "
+            f"|R_{grado}(x)| <= M*|x-a|^{grado + 1}/({grado + 1})!\n"
+            f"f^({grado + 1})(t) = {derivada_residuo}\n"
+            f"Intervalo para t: [{min(centro, punto)}, "
             f"{max(centro, punto)}]\n"
-            f"Factorial: ({grado + 1})! = {factorial_cota}\n"
-            f"Distancia: |{punto} - ({centro})| = "
-            f"{resultado.get('desplazamiento_cota')}\n"
+            f"Factorial: ({grado + 1})! = {factorial_cota}; "
+            f"|x-a| = {resultado.get('desplazamiento_cota')}\n"
         )
 
         if cota_certificada and cota is not None:
 
             if resultado.get("caso_centro_cota"):
                 texto += (
-                    "El punto de evaluación coincide con el centro.\n"
-                    "El factor |x-a|^(n+1) es cero; no es necesario "
-                    "calcular M para concluir que el residuo es cero.\n"
-                    f"Sustitución: |R_{grado}(x)| <= M * 0 / "
-                    f"{factorial_cota} = 0\n"
-                    "Cota certificada del error: 0\n"
+                    "Como x = a, el factor |x-a|^(n+1) = 0.\n"
+                    "Cota certificada: |R_n(x)| = 0.\n"
                 )
             else:
                 candidatos = resultado.get("candidatos_M") or ()
-                texto += (
-                    f"M = max |f^({grado + 1})(t)| = "
-                    f"{M_expresion}\n"
-                    f"M evaluado: {M:.12g}\n"
-                    "Candidatos revisados (extremos y puntos críticos):\n"
-                )
+                valores_candidatos = []
                 for candidato in candidatos:
                     valor_candidato = abs(
                         derivada_residuo.subs(x, candidato)
                     )
-                    texto += (
-                        f"t = {candidato}: "
-                        f"|f^({grado + 1})(t)| = "
-                        f"{valor_candidato}\n"
+                    valores_candidatos.append(
+                        f"t={candidato}: {valor_candidato}"
                     )
+                resumen_candidatos = "; ".join(valores_candidatos)
                 texto += (
-                    f"\nSustitución: |R_{grado}(x)| <= "
-                    f"({M_expresion}) * "
-                    f"|{punto} - ({centro})|^{grado + 1}"
-                    f" / {factorial_cota}\n"
-                    f"Cota del error: {resultado.get('cota_expresion')} "
-                    f"≈ {cota:.12g}\n"
+                    f"M = max |f^({grado + 1})(t)| = {M_expresion} "
+                    f"≈ {M:.8g}\n"
+                    f"Extremos/críticos: {resumen_candidatos}\n"
+                    f"Sustitución: {M:.8g}*"
+                    f"({resultado.get('desplazamiento_cota')})^{grado + 1}"
+                    f"/{factorial_cota}\n"
+                    f"Cota certificada: {cota:.10g}\n"
                 )
 
         else:
             estimacion = resultado.get("estimacion_M")
             if estimacion is not None:
                 texto += (
-                    "M estimado numéricamente (no certificado): "
-                    f"{estimacion:.12g}\n"
+                    "M estimado (no certificado): "
+                    f"{estimacion:.8g}\n"
                 )
             texto += (
-                "No se presenta una cota porque no se pudo certificar "
-                "el máximo de la derivada en todo el intervalo.\n"
+                "Cota no disponible: no se pudo certificar M.\n"
                 f"Motivo: {resultado.get('diagnostico_cota') or 'No disponible.'}\n"
             )
 
